@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
+import { escapeHtml } from "@/lib/print";
 import { 
   Printer, 
   Plus, 
@@ -104,15 +105,15 @@ export default function BlankoTabelPage() {
       </div>
     `;
 
-    const ths = customCols.map(c => `<th style="border: 1px solid black; padding: 8px; text-align: center;">${c.name}</th>`).join("");
+    const ths = customCols.map(c => `<th style="border: 1px solid black; padding: 8px; text-align: center;">${escapeHtml(c.name)}</th>`).join("");
     
     let trs = "";
     if (sumberData === "siswa") {
       trs = siswaList.map((s, i) => `
         <tr>
           <td style="border: 1px solid black; padding: 8px; text-align: center;">${i + 1}</td>
-          <td style="border: 1px solid black; padding: 8px; text-align: left; white-space: nowrap;">${s.nisn || s.nis || "-"}</td>
-          <td style="border: 1px solid black; padding: 8px; font-weight: 500;">${s.nama || "-"}</td>
+          <td style="border: 1px solid black; padding: 8px; text-align: left; white-space: nowrap;">${escapeHtml(s.nisn || s.nis || "-")}</td>
+          <td style="border: 1px solid black; padding: 8px; font-weight: 500;">${escapeHtml(s.nama || "-")}</td>
           ${customCols.map(() => `<td style="border: 1px solid black; padding: 8px;"></td>`).join("")}
         </tr>
       `).join("");
@@ -120,8 +121,8 @@ export default function BlankoTabelPage() {
       trs = guruList.map((g, i) => `
         <tr>
           <td style="border: 1px solid black; padding: 8px; text-align: center;">${i + 1}</td>
-          <td style="border: 1px solid black; padding: 8px; text-align: left; white-space: nowrap;">${g.nip || "-"}</td>
-          <td style="border: 1px solid black; padding: 8px; font-weight: 500;">${g.nama || "-"}</td>
+          <td style="border: 1px solid black; padding: 8px; text-align: left; white-space: nowrap;">${escapeHtml(g.nip || "-")}</td>
+          <td style="border: 1px solid black; padding: 8px; font-weight: 500;">${escapeHtml(g.nama || "-")}</td>
           ${customCols.map(() => `<td style="border: 1px solid black; padding: 8px;"></td>`).join("")}
         </tr>
       `).join("");

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { escapeHtml } from "@/lib/print";
 import { motion } from "framer-motion";
 import { FolderOpen, Printer, Info, Layers, Grid3X3 } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -72,27 +73,27 @@ export default function LabelMapArsip() {
                   <tr>
                     <td class="info-label">Nama</td>
                     <td class="info-colon">:</td>
-                    <td class="info-value font-bold">${s.nama || "-"}</td>
+                    <td class="info-value font-bold">${escapeHtml(s.nama || "-")}</td>
                   </tr>
                   <tr>
                     <td class="info-label">Tempat dan tanggal lahir</td>
                     <td class="info-colon">:</td>
-                    <td class="info-value">${ttl}</td>
+                    <td class="info-value">${escapeHtml(ttl)}</td>
                   </tr>
                   <tr>
                     <td class="info-label">Nomor Ijazah</td>
                     <td class="info-colon">:</td>
-                    <td class="info-value">${nomorIjazah}</td>
+                    <td class="info-value">${escapeHtml(nomorIjazah)}</td>
                   </tr>
                   <tr>
                     <td class="info-label">N.I.S.N</td>
                     <td class="info-colon">:</td>
-                    <td class="info-value">${s.nisn || "-"}</td>
+                    <td class="info-value">${escapeHtml(s.nisn || "-")}</td>
                   </tr>
                   <tr>
                     <td class="info-label">Jenis Kelamin</td>
                     <td class="info-colon">:</td>
-                    <td class="info-value">${s.jk || "-"}</td>
+                    <td class="info-value">${escapeHtml(s.jk || "-")}</td>
                   </tr>
                   <tr>
                     <td class="info-label">Asal Sekolah</td>
@@ -125,14 +126,14 @@ export default function LabelMapArsip() {
           <div class="standard-card">
             <div class="standard-top-bar"></div>
             <h3 class="standard-title">ARSIP BERKAS SISWA</h3>
-            <div class="standard-school">${config.namaSekolah}</div>
+            <div class="standard-school">${escapeHtml(config.namaSekolah)}</div>
             <div class="standard-content">
-              <div class="standard-name">${s.nama || "-"}</div>
-              <div class="standard-nis">NISN: ${s.nisn || "-"} / NIS: ${s.nis || "-"}</div>
-              <div class="standard-class">KELAS ${s.kelas || "-"}</div>
+              <div class="standard-name">${escapeHtml(s.nama || "-")}</div>
+              <div class="standard-nis">NISN: ${escapeHtml(s.nisn || "-")} / NIS: ${escapeHtml(s.nis || "-")}</div>
+              <div class="standard-class">KELAS ${escapeHtml(s.kelas || "-")}</div>
             </div>
             <div class="standard-footer">
-              <span>TAHUN: ${tahunPelajaran}</span>
+              <span>TAHUN: ${escapeHtml(tahunPelajaran)}</span>
               <span class="standard-status">AKTIF</span>
             </div>
           </div>

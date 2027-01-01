@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Images, Printer, Info, GraduationCap, Users, Grid3X3, Search, Layout, CheckCircle2, ClipboardList, History, Zap, Leaf, Sparkles } from "lucide-react";
@@ -54,17 +55,11 @@ export default function AlbumLulusan() {
       return;
     }
 
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
-      return;
-    }
-
     const albumHTML = listToPrint.map((s, i) => `
-      <div class="student-card design-${selectedDesign}">
+      <div class="student-card design-${escapeHtml(selectedDesign)}">
         <div class="photo-frame">
           <div class="photo-inner">
-            <img src="/api/foto-siswa/${s.nisn}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <img src="/api/foto-siswa/${encodeURIComponent(s.nisn || "")}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div class="photo-placeholder" style="display:none;">
               <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               <span>FOTO 3X4</span>
@@ -74,194 +69,91 @@ export default function AlbumLulusan() {
           <div class="pin"></div>
         </div>
         <div class="student-info">
-          <div class="student-name">${s.nama || "-"}</div>
-          <div class="student-nisn">NISN: ${s.nisn || "-"}</div>
+          <div class="student-name">${escapeHtml(s.nama || "-")}</div>
+          <div class="student-nisn">NISN: ${escapeHtml(s.nisn || "-")}</div>
         </div>
       </div>
     `).join('');
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Album Lulusan - ${tahunPelajaran.replace(/\//g, "-")}</title>
-        <style>
-          @page { size: A4 portrait; margin: 10mm; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; color: #333; }
-          .container { padding: 10mm; box-sizing: border-box; }
-          
-          .header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
-          .header h1 { font-size: 24pt; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
-          .header h2 { font-size: 16pt; font-weight: bold; margin: 5px 0; text-transform: uppercase; }
-          .header p { font-size: 10pt; font-weight: 900; margin: 5px 0; color: #666; text-transform: uppercase; letter-spacing: 3px; }
-
-          .grid { 
-            display: grid; 
-            grid-template-columns: repeat(4, 1fr); 
-            gap: 30px 20px;
-          }
-
-          .student-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            page-break-inside: avoid;
-          }
-
-          /* Base Photo Frame */
-          .photo-frame {
-            width: 38mm;
-            height: 52mm;
-            padding: 2mm;
-            position: relative;
-            margin-bottom: 10px;
-            box-sizing: border-box;
-            transition: all 0.3s ease;
-          }
-
-          .photo-inner {
-            width: 100%;
-            height: 100%;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-          }
-
-          .photo-inner img { width: 100%; height: 100%; object-fit: cover; }
-          
-          .photo-number {
-            position: absolute;
-            width: 24px; height: 24px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 9pt; font-weight: 900;
-            border: 3px solid #fff;
-            z-index: 10;
-          }
-
-          /* DESIGN: MODERN OBSIDIAN */
-          .design-modern .photo-frame { border: 4px solid #000; background: #f8fafc; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-          .design-modern .photo-inner { border: 1px dashed #ccc; }
-          .design-modern .photo-number { bottom: -8px; right: -8px; background: #000; color: #fff; border-radius: 50%; }
-          .design-modern .student-name { font-size: 9pt; font-weight: 900; text-transform: uppercase; margin-top: 5px; }
-          .design-modern .pin { display: none; }
-
-          /* DESIGN: CLASSIC ROYAL */
-          .design-classic .photo-frame { border: 6px double #1e3a8a; background: #fff; border-radius: 4px; }
-          .design-classic .photo-inner { border: 1px solid #1e3a8a; }
-          .design-classic .photo-number { top: -10px; left: -10px; background: #1e3a8a; color: #fff; border-radius: 4px; }
-          .design-classic .student-name { font-family: 'Times New Roman', serif; font-size: 10pt; font-weight: bold; border-bottom: 1px solid #eee; pb: 2px; }
-          .design-classic .pin { display: none; }
-
-          /* DESIGN: ELEGANT GOLD */
-          .design-elegant .photo-frame { border: 2px solid #b45309; background: #fffbeb; padding: 3mm; border-radius: 0; position: relative; }
-          .design-elegant .photo-frame::after { content: ''; position: absolute; inset: 4px; border: 1px solid #b45309; opacity: 0.5; }
-          .design-elegant .photo-number { bottom: 5px; right: 5px; background: #b45309; color: #fff; border: none; font-size: 7pt; width: 18px; height: 18px; }
-          .design-elegant .student-name { font-family: 'Georgia', serif; color: #b45309; font-style: italic; font-weight: bold; }
-          .design-elegant .pin { display: none; }
-
-          /* DESIGN: MINIMALIST AIR */
-          .design-minimalist .photo-frame { border: none; background: transparent; padding: 0; width: 36mm; height: 48mm; }
-          .design-minimalist .photo-inner { border-radius: 20px; border: 2px solid #f1f5f9; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
-          .design-minimalist .photo-number { display: none; }
-          .design-minimalist .student-name { font-size: 8pt; font-weight: bold; color: #64748b; margin-top: 10px; }
-          .design-minimalist .pin { display: none; }
-
-          /* DESIGN: VINTAGE SEPIA (MADING STYLE) */
-          .design-vintage .photo-frame { 
-            border: none; background: #fff; padding: 2mm 2mm 12mm 2mm; 
-            border-radius: 0; box-shadow: 2px 5px 15px rgba(0,0,0,0.15); 
-            width: 42mm; height: 58mm; position: relative;
-            transform: rotate(-2deg);
-          }
-          .design-vintage:nth-child(even) .photo-frame { transform: rotate(2deg); }
-          .design-vintage .photo-inner { border: 1px solid #eee; filter: sepia(0.3) contrast(1.1); }
-          .design-vintage .photo-number { display: none; }
-          
-          .design-vintage .student-info { 
-            margin-top: -11mm; position: relative; z-index: 10; 
-            padding: 0 4mm; width: 42mm; box-sizing: border-box;
-          }
-          .design-vintage .student-name { 
-            font-family: 'Courier New', monospace; font-size: 7.5pt; font-weight: bold; 
-            color: #3e2723; margin: 0; line-height: 1.1;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            width: 100%; display: block;
-          }
-          .design-vintage .student-nisn { 
-            font-family: 'Courier New', monospace; font-size: 6pt; font-weight: bold; 
-            color: #795548; margin-top: 1px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            width: 100%; display: block;
-          }
-          
-          .design-vintage .pin { 
-            display: block; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-            width: 12px; height: 12px; background: #f43f5e; border-radius: 50%;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 2px solid #fff;
-          }
-
-          /* DESIGN: AURORA NIGHT */
-          .design-aurora .photo-frame { border: 2px solid #6366f1; background: #0f172a; padding: 2mm; border-radius: 12px; box-shadow: 0 0 15px rgba(99,102,241,0.3); }
-          .design-aurora .photo-inner { border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
-          .design-aurora .photo-number { bottom: -5px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; border: none; border-radius: 10px; padding: 0 8px; width: auto; height: 18px; font-size: 7pt; }
-          .design-aurora .student-name { 
-            color: #fff; background: rgba(99,102,241,0.4); padding: 4px 10px; 
-            border-radius: 6px; font-size: 9pt; font-weight: 800; margin-top: 8px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
-          }
-          .design-aurora .pin { display: none; }
-
-          /* DESIGN: CYBER NEON */
-          .design-cyber .photo-frame { border: 2px solid #06b6d4; background: #000; padding: 1mm; clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%); }
-          .design-cyber .photo-inner { border: 1px solid #ec4899; }
-          .design-cyber .photo-number { top: 0; left: 0; background: #ec4899; color: #000; font-weight: 900; border: none; width: 20px; height: 20px; }
-          .design-cyber .student-name { color: #06b6d4; text-shadow: 0 0 5px #06b6d4; font-family: 'Orbitron', sans-serif; font-size: 8pt; font-weight: 900; letter-spacing: 1px; }
-          .design-cyber .pin { display: none; }
-
-          /* DESIGN: NATURE ZEN */
-          .design-nature .photo-frame { border: none; background: #f0fdf4; padding: 3mm; border-radius: 30px 5px 30px 5px; border: 2px solid #bbf7d0; }
-          .design-nature .photo-inner { border-radius: 25px 4px 25px 4px; }
-          .design-nature .photo-number { display: none; }
-          .design-nature .student-name { color: #166534; font-size: 9pt; font-weight: bold; letter-spacing: -0.5px; }
-          .design-nature .pin { display: none; }
-
-          .photo-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ccc; }
-          .photo-placeholder span { font-size: 7pt; font-weight: bold; margin-top: 5px; }
-
-          .student-info { width: 100%; margin-top: 5px; }
-          .student-nisn { font-size: 7.5pt; font-weight: bold; color: #999; font-family: monospace; }
-
-          @media print { 
-            .no-print { display: none; }
-            * { -webkit-print-color-adjust: exact !important; }
-          }
-
-          .btn-print { 
-            position: fixed; top: 20px; right: 20px; 
-            padding: 12px 24px; background: #7c3aed; color: #fff; 
-            border: none; border-radius: 50px; font-weight: bold; 
-            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
-            z-index: 1000;
-          }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
+    openPrintWindow({
+      title: `Album Lulusan - ${tahunPelajaran.replace(/\//g, "-")}`,
+      autoPrint: false,
+      styles: `
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; color: #333; }
+        .container { padding: 10mm; box-sizing: border-box; }
+        .header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
+        .header h1 { font-size: 24pt; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .header h2 { font-size: 16pt; font-weight: bold; margin: 5px 0; text-transform: uppercase; }
+        .header p { font-size: 10pt; font-weight: 900; margin: 5px 0; color: #666; text-transform: uppercase; letter-spacing: 3px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 20px; }
+        .student-card { display: flex; flex-direction: column; align-items: center; text-align: center; page-break-inside: avoid; }
+        .photo-frame { width: 38mm; height: 52mm; padding: 2mm; position: relative; margin-bottom: 10px; box-sizing: border-box; transition: all 0.3s ease; }
+        .photo-inner { width: 100%; height: 100%; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .photo-inner img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-number { position: absolute; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: 900; border: 3px solid #fff; z-index: 10; }
+        .design-modern .photo-frame { border: 4px solid #000; background: #f8fafc; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .design-modern .photo-inner { border: 1px dashed #ccc; }
+        .design-modern .photo-number { bottom: -8px; right: -8px; background: #000; color: #fff; border-radius: 50%; }
+        .design-modern .student-name { font-size: 9pt; font-weight: 900; text-transform: uppercase; margin-top: 5px; }
+        .design-modern .pin { display: none; }
+        .design-classic .photo-frame { border: 6px double #1e3a8a; background: #fff; border-radius: 4px; }
+        .design-classic .photo-inner { border: 1px solid #1e3a8a; }
+        .design-classic .photo-number { top: -10px; left: -10px; background: #1e3a8a; color: #fff; border-radius: 4px; }
+        .design-classic .student-name { font-family: 'Times New Roman', serif; font-size: 10pt; font-weight: bold; border-bottom: 1px solid #eee; }
+        .design-classic .pin { display: none; }
+        .design-elegant .photo-frame { border: 2px solid #b45309; background: #fffbeb; padding: 3mm; border-radius: 0; position: relative; }
+        .design-elegant .photo-frame::after { content: ''; position: absolute; inset: 4px; border: 1px solid #b45309; opacity: 0.5; }
+        .design-elegant .photo-number { bottom: 5px; right: 5px; background: #b45309; color: #fff; border: none; font-size: 7pt; width: 18px; height: 18px; }
+        .design-elegant .student-name { font-family: 'Georgia', serif; color: #b45309; font-style: italic; font-weight: bold; }
+        .design-elegant .pin { display: none; }
+        .design-minimalist .photo-frame { border: none; background: transparent; padding: 0; width: 36mm; height: 48mm; }
+        .design-minimalist .photo-inner { border-radius: 20px; border: 2px solid #f1f5f9; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .design-minimalist .photo-number { display: none; }
+        .design-minimalist .student-name { font-size: 8pt; font-weight: bold; color: #64748b; margin-top: 10px; }
+        .design-minimalist .pin { display: none; }
+        .design-vintage .photo-frame { border: none; background: #fff; padding: 2mm 2mm 12mm 2mm; border-radius: 0; box-shadow: 2px 5px 15px rgba(0,0,0,0.15); width: 42mm; height: 58mm; position: relative; transform: rotate(-2deg); }
+        .design-vintage:nth-child(even) .photo-frame { transform: rotate(2deg); }
+        .design-vintage .photo-inner { border: 1px solid #eee; filter: sepia(0.3) contrast(1.1); }
+        .design-vintage .photo-number { display: none; }
+        .design-vintage .student-info { margin-top: -11mm; position: relative; z-index: 10; padding: 0 4mm; width: 42mm; box-sizing: border-box; }
+        .design-vintage .student-name { font-family: 'Courier New', monospace; font-size: 7.5pt; font-weight: bold; color: #3e2723; margin: 0; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; display: block; }
+        .design-vintage .student-nisn { font-family: 'Courier New', monospace; font-size: 6pt; font-weight: bold; color: #795548; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; display: block; }
+        .design-vintage .pin { display: block; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; background: #f43f5e; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 2px solid #fff; }
+        .design-aurora .photo-frame { border: 2px solid #6366f1; background: #0f172a; padding: 2mm; border-radius: 12px; box-shadow: 0 0 15px rgba(99,102,241,0.3); }
+        .design-aurora .photo-inner { border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+        .design-aurora .photo-number { bottom: -5px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; border: none; border-radius: 10px; padding: 0 8px; width: auto; height: 18px; font-size: 7pt; }
+        .design-aurora .student-name { color: #fff; background: rgba(99,102,241,0.4); padding: 4px 10px; border-radius: 6px; font-size: 9pt; font-weight: 800; margin-top: 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); }
+        .design-aurora .pin { display: none; }
+        .design-cyber .photo-frame { border: 2px solid #06b6d4; background: #000; padding: 1mm; clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%); }
+        .design-cyber .photo-inner { border: 1px solid #ec4899; }
+        .design-cyber .photo-number { top: 0; left: 0; background: #ec4899; color: #000; font-weight: 900; border: none; width: 20px; height: 20px; }
+        .design-cyber .student-name { color: #06b6d4; text-shadow: 0 0 5px #06b6d4; font-family: 'Orbitron', sans-serif; font-size: 8pt; font-weight: 900; letter-spacing: 1px; }
+        .design-cyber .pin { display: none; }
+        .design-nature .photo-frame { border: 2px solid #bbf7d0; background: #f0fdf4; padding: 3mm; border-radius: 30px 5px 30px 5px; }
+        .design-nature .photo-inner { border-radius: 25px 4px 25px 4px; }
+        .design-nature .photo-number { display: none; }
+        .design-nature .student-name { color: #166534; font-size: 9pt; font-weight: bold; letter-spacing: -0.5px; }
+        .design-nature .pin { display: none; }
+        .photo-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ccc; }
+        .photo-placeholder span { font-size: 7pt; font-weight: bold; margin-top: 5px; }
+        .student-info { width: 100%; margin-top: 5px; }
+        .student-nisn { font-size: 7.5pt; font-weight: bold; color: #999; font-family: monospace; }
+        @media print { .no-print { display: none; } * { -webkit-print-color-adjust: exact !important; } }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #7c3aed; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; }
+      `,
+      bodyHtml: `
+        <button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button>
         <div class="container">
           <div class="header">
             <h1>ALBUM KELULUSAN SISWA</h1>
             <h2>SD NEGERI 02 CIBADAK</h2>
-            <p>${angkatan} • TAHUN PELAJARAN ${tahunPelajaran}</p>
+            <p>${escapeHtml(angkatan)} • TAHUN PELAJARAN ${escapeHtml(tahunPelajaran)}</p>
           </div>
           <div class="grid">${albumHTML}</div>
         </div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+      `,
+    });
   };
 
   const filteredSiswa = dataSiswa

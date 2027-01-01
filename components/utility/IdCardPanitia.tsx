@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { SubNavTabs } from "@/components/shared/SubNavTabs";
 import { motion } from "framer-motion";
 import {
@@ -70,14 +71,8 @@ export default function IdCardPanitia() {
   const handlePrint = () => {
     if (panitiaList.length === 0) return;
 
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
-      return;
-    }
-
     const cardsHTML = panitiaList
-      .map((panitia, i) => {
+      .map((panitia) => {
         const roleColorClass = getRoleColorClass(panitia.jabatan);
         const roleColor =
           roleColorClass === "role-red"
@@ -89,31 +84,27 @@ export default function IdCardPanitia() {
         return `
         <div style="width: 80mm; height: 110mm; border: 0.5px dashed #94a3b8; position: relative; background: #fff; page-break-inside: avoid; box-sizing: border-box; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.05);">
           <div style="position: absolute; top: 0; left: 0; right: 0; height: 38mm; background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-bottom: 3px solid #047857; z-index: 1;"></div>
-
           <div style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; height: 100%;">
             <div style="text-align: center; color: #fff; width: 100%; padding-top: 3mm;">
-              <img src="${school.logoUrl}" alt="Logo" style="width: 10mm; height: 10mm; margin-bottom: 1mm; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));" />
-              <div style="font-size: 8pt; font-weight: 900; letter-spacing: 0.5px; line-height: 1;">${school.namaSekolah}</div>
-              <div style="font-size: 5.5pt; font-weight: 600; opacity: 0.9; margin-top: 1mm; letter-spacing: 0.2px; text-transform: uppercase;">${namaUjian}</div>
+              <img src="${escapeHtml(school.logoUrl)}" alt="Logo" style="width: 10mm; height: 10mm; margin-bottom: 1mm; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));" />
+              <div style="font-size: 8pt; font-weight: 900; letter-spacing: 0.5px; line-height: 1;">${escapeHtml(school.namaSekolah)}</div>
+              <div style="font-size: 5.5pt; font-weight: 600; opacity: 0.9; margin-top: 1mm; letter-spacing: 0.2px; text-transform: uppercase;">${escapeHtml(namaUjian)}</div>
             </div>
-
             <div style="width: 24mm; height: 32mm; background: #f8fafc; border: 2px solid #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.15); margin-top: 2.5mm; display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #cbd5e1; font-weight: 800; text-align: center; line-height: 1.2; border-radius: 1mm; overflow: hidden;">
               ${
                 panitia.fotoUrl
-                  ? `<img src="${panitia.fotoUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="Foto" />`
+                  ? `<img src="${escapeHtml(panitia.fotoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" alt="Foto" />`
                   : `<div style="font-size: 7pt; color: #cbd5e1; font-weight: 800; text-align: center; line-height: 1.2;">PAS FOTO<br />3 X 4</div>`
               }
             </div>
-
             <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 90%; text-align: center; margin-bottom: 8mm;">
-              <div style="font-size: 10pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-bottom: 2.5mm;">${panitia.nama}</div>
-              <div style="padding: 1.5mm 4mm; border-radius: 50px; font-size: 6.5pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; background: ${roleColor}; color: #fff;">${panitia.jabatan}</div>
-              ${panitia.nip ? `<div style="font-size: 6pt; margin-top: 1.5mm; font-weight: bold; color: #64748b;">NIP. ${panitia.nip}</div>` : ""}
+              <div style="font-size: 10pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-bottom: 2.5mm;">${escapeHtml(panitia.nama)}</div>
+              <div style="padding: 1.5mm 4mm; border-radius: 50px; font-size: 6.5pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; background: ${roleColor}; color: #fff;">${escapeHtml(panitia.jabatan)}</div>
+              ${panitia.nip ? `<div style="font-size: 6pt; margin-top: 1.5mm; font-weight: bold; color: #64748b;">NIP. ${escapeHtml(panitia.nip)}</div>` : ""}
             </div>
           </div>
-
           <div style="position: absolute; bottom: 0; left: 0; right: 0; background: #f1f5f9; padding: 2mm 0 1.5mm 0; text-align: center; border-top: 1px solid #e2e8f0; z-index: 2;">
-            <div style="font-size: 5.5pt; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">TAHUN PELAJARAN ${tahunPelajaran}</div>
+            <div style="font-size: 5.5pt; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">TAHUN PELAJARAN ${escapeHtml(tahunPelajaran)}</div>
             <div style="font-family: 'Courier New', monospace; font-size: 6pt; color: #94a3b8; margin-top: 0.5mm; letter-spacing: -0.5px;">|||| | | ||| || ||| | |||</div>
           </div>
         </div>
@@ -121,51 +112,18 @@ export default function IdCardPanitia() {
       })
       .join("");
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>ID Card Panitia - ${namaUjian}</title>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap');
-          @page { size: A4 portrait; margin: 10mm; }
-          body {
-            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5mm;
-            justify-content: flex-start;
-            padding: 5mm;
-            background: #fff;
-            margin: 0;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .btn-print {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 30px;
-            background: #000;
-            color: #fff;
-            border: none;
-            border-radius: 50px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 999;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-          }
-
-          @media print { .no-print { display: none !important; } }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
-        ${cardsHTML}
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+    openPrintWindow({
+      title: `ID Card Panitia - ${namaUjian}`,
+      autoPrint: false,
+      styles: `
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap');
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; display: flex; flex-wrap: wrap; gap: 5mm; justify-content: flex-start; padding: 5mm; background: #fff; margin: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 15px 30px; background: #000; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        @media print { .no-print { display: none !important; } }
+      `,
+      bodyHtml: `<button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button>${cardsHTML}`,
+    });
   };
 
   const parsePanitiaInput = () => {

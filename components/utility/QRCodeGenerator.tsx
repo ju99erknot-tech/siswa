@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { motion } from "framer-motion";
 import QRCode from "react-qr-code";
 import { QrCode, Printer, Info, Grid3X3, Search, Users, Type, Trash2, Plus } from "lucide-react";
@@ -84,92 +85,45 @@ export default function QRCodeGenerator() {
       return;
     }
 
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-
-    // We need to render QR Codes to SVG strings for the print window
-    // Since react-qr-code is a component, we'll use a simple approach: 
-    // In the print window, we'll use a CDN or just raw SVG if possible.
-    // For simplicity and reliability in this environment, we'll use a data URL or similar.
-    
     const labelsHTML = listToPrint.map((item) => `
       <div class="qr-card">
         <div class="header-strip"></div>
-        <div class="qr-label">${item.label}</div>
+        <div class="qr-label">${escapeHtml(item.label)}</div>
         <div class="qr-container">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(item.value)}" />
         </div>
         <div class="qr-footer">
-          <img src="${LOGO_SEKOLAH_URL}" class="footer-logo" />
+          <img src="${escapeHtml(LOGO_SEKOLAH_URL)}" class="footer-logo" />
           <div class="footer-text">
             <div class="school-name">SD NEGERI 02 CIBADAK</div>
-            <div class="sub-label">${item.sublabel}</div>
+            <div class="sub-label">${escapeHtml(item.sublabel)}</div>
           </div>
         </div>
       </div>
     `).join('');
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Cetak QR Code</title>
-        <style>
-          @page { size: A4 portrait; margin: 10mm; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; }
-          .container { 
-            display: grid; 
-            grid-template-columns: repeat(4, 1fr); 
-            gap: 15px; 
-            padding: 10px;
-          }
-          .qr-card {
-            border: 2px solid #000;
-            border-radius: 12px;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            page-break-inside: avoid;
-            background: #fff;
-            position: relative;
-            height: 55mm;
-            box-sizing: border-box;
-          }
-          .header-strip {
-            position: absolute; top: 0; left: 0; right: 0;
-            height: 6px; background: #000; border-radius: 10px 10px 0 0;
-          }
-          .qr-label {
-            font-size: 8pt; font-weight: 900; text-transform: uppercase;
-            margin: 5px 0 8px 0; line-height: 1.1;
-            height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-          }
-          .qr-container {
-            background: #fff; padding: 5px; border: 1px solid #eee; border-radius: 8px;
-            margin-bottom: 8px;
-          }
-          .qr-container img { width: 85px; height: 85px; }
-          .qr-footer {
-            display: flex; align-items: center; gap: 6px; margin-top: auto;
-            border-top: 1px solid #eee; padding-top: 5px; width: 100%;
-          }
-          .footer-logo { width: 18px; height: 18px; filter: grayscale(100%); }
-          .footer-text { text-align: left; }
-          .school-name { font-size: 5pt; font-weight: 900; letter-spacing: 0.5px; }
-          .sub-label { font-size: 5pt; font-weight: bold; color: #666; }
-          
-          @media print { .no-print { display: none; } }
-          .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #f59e0b; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
-        <div class="container">${labelsHTML}</div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+    openPrintWindow({
+      title: "Cetak QR Code",
+      autoPrint: false,
+      styles: `
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; }
+        .container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 10px; }
+        .qr-card { border: 2px solid #000; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; page-break-inside: avoid; background: #fff; position: relative; height: 55mm; box-sizing: border-box; }
+        .header-strip { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #000; border-radius: 10px 10px 0 0; }
+        .qr-label { font-size: 8pt; font-weight: 900; text-transform: uppercase; margin: 5px 0 8px 0; line-height: 1.1; height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .qr-container { background: #fff; padding: 5px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px; }
+        .qr-container img { width: 85px; height: 85px; }
+        .qr-footer { display: flex; align-items: center; gap: 6px; margin-top: auto; border-top: 1px solid #eee; padding-top: 5px; width: 100%; }
+        .footer-logo { width: 18px; height: 18px; filter: grayscale(100%); }
+        .footer-text { text-align: left; }
+        .school-name { font-size: 5pt; font-weight: 900; letter-spacing: 0.5px; }
+        .sub-label { font-size: 5pt; font-weight: bold; color: #666; }
+        @media print { .no-print { display: none; } }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #f59e0b; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+      `,
+      bodyHtml: `<button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button><div class="container">${labelsHTML}</div>`,
+    });
   };
 
   const filteredSiswa = dataSiswa
