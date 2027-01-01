@@ -22,7 +22,7 @@ export function GlobalModals() {
         onClose={() => setDetailSiswa(null)}
         onEdit={() => {
           if (detailSiswa) {
-            router.push(`/siswa/tambah?edit=${detailSiswa.id}`);
+            router.push(`/siswa/${detailSiswa.id}/edit`);
             setDetailSiswa(null);
           }
         }}

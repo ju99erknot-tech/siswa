@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { Sidebar } from "../../components/layout/Sidebar";
 import { Header } from "../../components/layout/Header";
-import { DynamicIsland } from "../../components/shared/DynamicIsland";
 import { GlobalModals } from "../../components/shared/GlobalModals";
 import { ZenModeManager } from "../../components/shared/ZenModeManager";
 import { KeyboardShortcutsOverlay } from "../../components/shared/KeyboardShortcutsOverlay";
@@ -10,7 +9,6 @@ import { PageTransition } from "../../components/shared/PageTransition";
 import { MobileBottomNav } from "../../components/layout/MobileBottomNav";
 import {
   LazyCommandPalette as CommandPalette,
-  LazyVoiceCommandEngine as VoiceCommandEngine,
   LazyAIChat as AIChat,
 } from "../../components/shared/LazyComponents";
 import StoreInitializer from "../../components/StoreInitializer";
@@ -80,8 +78,6 @@ export default async function DashboardLayout({
       <KeyboardShortcutsOverlay />
       <CommandPalette />
       <GlobalModals />
-      <VoiceCommandEngine />
-      <DynamicIsland />
       <AIChat />
       <PageLoadingBar />
       <AccentInitializer />

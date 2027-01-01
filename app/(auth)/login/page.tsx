@@ -83,24 +83,23 @@ function LoginContent() {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else {
-        // Logic login orang tua: cek nisn dan tgl_lahir di tabel siswa
-        const { data: siswa, error: siswaError } = await supabase
-          .from('siswa')
-          .select('id, nama, nisn, tanggal_lahir')
-          .eq('nisn', nisn)
-          .eq('tanggal_lahir', tglLahir)
-          .single()
-
-        if (siswaError || !siswa) {
-          throw new Error('NISN atau Tanggal Lahir tidak ditemukan.')
+        // Logic login orang tua melalui API server-side (HTTP-only signed cookie)
+        const res = await fetch('/api/portal/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nisn, tanggal_lahir: tglLahir }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data?.siswa) {
+          throw new Error(data?.error || 'NISN atau Tanggal Lahir tidak ditemukan.')
         }
 
-        // Simpan data login di localStorage agar persist
-        localStorage.setItem('portal_siswa_id', siswa.id)
+        // Tetap simpan metadata tampilan non-sensitif untuk UI portal lama (tanpa dipercaya sebagai auth)
+        localStorage.setItem('portal_siswa_id', data.siswa.id)
         localStorage.setItem('portal_role', 'orangtua')
-        
-        toast.success(`Selamat Datang, Orang Tua dari ${siswa.nama}!`)
-        router.push(`/portal?siswa=${siswa.id}`)
+
+        toast.success(`Selamat Datang, Orang Tua dari ${data.siswa.nama}!`)
+        router.push(`/portal?siswa=${data.siswa.id}`)
         return
       }
 

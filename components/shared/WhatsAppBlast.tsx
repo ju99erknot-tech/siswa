@@ -12,6 +12,11 @@ import {
   FileText,
   Sparkles,
   Loader2,
+  ClipboardList,
+  GraduationCap,
+  Trophy,
+  Calendar,
+  PenSquare,
 } from "lucide-react";
 import { useAppStore } from "@/store/app.store";
 import { toast } from "sonner";
@@ -23,37 +28,37 @@ const getTemplates = (namaSekolah: string) => [
   {
     id: "absensi",
     label: "Info Absensi",
-    icon: "📋",
+    Icon: ClipboardList,
     template: `Yth. Bapak/Ibu Wali dari {nama_siswa},\n\nKami informasikan bahwa anak Anda hari ini tidak hadir di sekolah. Mohon konfirmasi kehadiran.\n\nTerima kasih,\n${namaSekolah}`,
   },
   {
     id: "rapor",
     label: "Pengambilan Rapor",
-    icon: "📄",
+    Icon: FileText,
     template: `Yth. Bapak/Ibu Wali dari {nama_siswa},\n\nKami mengundang Bapak/Ibu untuk pengambilan rapor semester ini.\nHari/Tanggal: {tanggal}\nTempat: ${namaSekolah}\n\nTerima kasih,\n${namaSekolah}`,
   },
   {
     id: "naik_kelas",
     label: "Info Naik Kelas",
-    icon: "🎓",
+    Icon: GraduationCap,
     template: `Yth. Bapak/Ibu Wali dari {nama_siswa},\n\nDengan bangga kami sampaikan bahwa anak Anda dinyatakan NAIK KELAS ke {kelas_baru}.\n\nSelamat!\n${namaSekolah}`,
   },
   {
     id: "lulus",
     label: "Kelulusan",
-    icon: "🏆",
+    Icon: Trophy,
     template: `Yth. Bapak/Ibu Wali dari {nama_siswa},\n\nDengan bangga kami sampaikan bahwa anak Anda dinyatakan LULUS dari ${namaSekolah}.\nSelamat atas pencapaiannya!\n\n${namaSekolah}`,
   },
   {
     id: "kegiatan",
     label: "Info Kegiatan",
-    icon: "📅",
+    Icon: Calendar,
     template: `Yth. Bapak/Ibu Wali dari {nama_siswa},\n\nKami informasikan akan ada kegiatan {nama_kegiatan} pada {tanggal}.\nMohon perhatian dan partisipasinya.\n\nTerima kasih,\n${namaSekolah}`,
   },
   {
     id: "custom",
     label: "Pesan Custom",
-    icon: "✏️",
+    Icon: PenSquare,
     template: "",
   },
 ];
@@ -247,7 +252,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                             border: `1px solid ${selectedTemplate.id === tpl.id ? "rgba(37,211,102,0.1)" : "rgba(255,255,255,0.02)"}`,
                           }}
                         >
-                          <span className="text-lg">{tpl.icon}</span>
+                          <tpl.Icon size={16} className="shrink-0" />
                           <span
                             className={`text-[11px] font-bold ${selectedTemplate.id === tpl.id ? "text-green-400/70" : "text-white/15 group-hover:text-white/30"}`}
                           >
