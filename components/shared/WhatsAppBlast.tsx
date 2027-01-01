@@ -267,7 +267,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                       <select
                         value={filterKelas}
                         onChange={(e) => setFilterKelas(e.target.value)}
-                        className="w-full h-12 bg-white/[0.01] border border-white/[0.02] rounded-xl px-4 text-[13px] font-semibold text-white/50 focus:outline-none focus:border-green-500/20 focus:bg-white/02 transition-all appearance-none cursor-pointer"
+                        className="w-full h-12 bg-white/[0.01] border border-white/[0.02] rounded-xl px-4 text-[13px] font-semibold text-white/50 focus:outline-none focus:border-green-500/20 focus:bg-white/[0.02] transition-all appearance-none cursor-pointer"
                       >
                         <option value="all">
                           Semua Kelas ({dataSiswa.length})
@@ -308,7 +308,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                         value={namaKegiatan}
                         onChange={(e) => setNamaKegiatan(e.target.value)}
                         placeholder="Contoh: Porseni 2025"
-                        className="w-full h-12 bg-white/[0.01] border border-white/[0.02] rounded-xl px-4 text-[13px] font-semibold text-white/50 focus:outline-none focus:border-green-500/20 focus:bg-white/02 transition-all"
+                        className="w-full h-12 bg-white/[0.01] border border-white/[0.02] rounded-xl px-4 text-[13px] font-semibold text-white/50 focus:outline-none focus:border-green-500/20 focus:bg-white/[0.02] transition-all"
                       />
                     </div>
                   )}
@@ -323,7 +323,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                         {["{nama_siswa}", "{nisn}"].map((tag) => (
                           <span
                             key={tag}
-                            className="text-[9px] font-mono text-white/05 bg-white/[0.01] px-1.5 py-0.5 rounded border border-white/[0.02]"
+                            className="text-[9px] font-mono text-white/[0.05] bg-white/[0.01] px-1.5 py-0.5 rounded border border-white/[0.02]"
                           >
                             {tag}
                           </span>
@@ -333,7 +333,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                     <textarea
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full h-44 bg-white/[0.01] border border-white/[0.02] rounded-[20px] p-5 text-[13px] leading-relaxed text-white/60 focus:outline-none focus:border-green-500/20 focus:bg-white/02 transition-all resize-none custom-scroll placeholder:text-white/05"
+                      className="w-full h-44 bg-white/[0.01] border border-white/[0.02] rounded-[20px] p-5 text-[13px] leading-relaxed text-white/60 focus:outline-none focus:border-green-500/20 focus:bg-white/[0.02] transition-all resize-none custom-scroll placeholder:text-white/[0.05]"
                       placeholder="Tulis pesan yang akan dikirim..."
                     />
                   </div>
@@ -371,7 +371,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                     </h3>
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <span className="text-green-400/70">{sentCount}</span>
-                      <span className="text-white/05">/</span>
+                      <span className="text-white/[0.05]">/</span>
                       <span className="text-white/20">
                         {siswaWithWA.length} Pesan Terproses
                       </span>
@@ -397,7 +397,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                           className="px-5 py-3.5 flex items-center justify-between group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-8 h-8 rounded-lg bg-white/[0.01] flex items-center justify-center overflow-hidden border border-white/05 text-white/05 text-[10px] font-bold">
+                            <div className="w-8 h-8 rounded-lg bg-white/[0.01] flex items-center justify-center overflow-hidden border border-white/[0.05] text-white/[0.05] text-[10px] font-bold">
                               {getFotoPublic(s.foto_url) ? (
                                 <img
                                   src={getFotoPublic(s.foto_url)!}
@@ -432,9 +432,9 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.02] border border-white/[0.04]">
                                 <Loader2
                                   size={10}
-                                  className="text-white/05 animate-spin"
+                                  className="text-white/[0.05] animate-spin"
                                 />
-                                <span className="text-[9px] font-black text-white/05 uppercase tracking-widest">
+                                <span className="text-[9px] font-black text-white/[0.05] uppercase tracking-widest">
                                   Queue
                                 </span>
                               </div>
@@ -460,7 +460,7 @@ export function WhatsAppBlast({ open, onClose }: WhatsAppBlastProps) {
                 <div className="flex items-center justify-end gap-3">
                   <button
                     onClick={onClose}
-                    className="px-6 h-11 rounded-xl text-[13px] font-bold text-white/20 hover:text-white/50 hover:bg-white/02 transition-all"
+                    className="px-6 h-11 rounded-xl text-[13px] font-bold text-white/20 hover:text-white/50 hover:bg-white/[0.02] transition-all"
                   >
                     Batal
                   </button>

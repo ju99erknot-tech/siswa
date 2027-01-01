@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// Fallback IP Sukabumi jika berjalan di localhost/development
-const FALLBACK_PUBLIC_IP = "182.253.119.42";
-
 // Helper untuk mengecek IP lokal / private
 function isLocalOrPrivateIp(ip: string): boolean {
   if (!ip) return true;
@@ -58,19 +55,18 @@ export async function POST(req: Request) {
              "127.0.0.1";
 
     let displayIp = ip;
-    let location = "Sukabumi, Jawa Barat";
+    let location = "Lokasi tidak diketahui";
 
-    // Jika di development / localhost, gunakan IP public mockup agar tampilan premium & realistis
     if (isLocalOrPrivateIp(ip)) {
-      displayIp = FALLBACK_PUBLIC_IP;
-      location = "Sukabumi, Jawa Barat (Local Dev)";
+      displayIp = ip;
+      location = "Local Network / Dev";
     } else {
-      // Coba dapatkan lokasi berdasarkan IP publik riil menggunakan API gratisan (timeout 1.5 detik agar tidak menghambat load)
+      // Gunakan HTTPS GeoIP (timeout 1.5 detik)
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 1500);
         
-        const geoResponse = await fetch(`http://ip-api.com/json/${ip}?fields=status,message,country,regionName,city`, {
+        const geoResponse = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
           signal: controller.signal
         });
         
@@ -78,15 +74,15 @@ export async function POST(req: Request) {
         
         if (geoResponse.ok) {
           const geoData = await geoResponse.json();
-          if (geoData.status === "success") {
+          if (geoData.success) {
             const city = geoData.city || "";
-            const region = geoData.regionName || "";
+            const region = geoData.region || "";
             const country = geoData.country === "Indonesia" ? "" : `, ${geoData.country}`;
-            location = `${city}, ${region}${country}`;
+            location = [city, region].filter(Boolean).join(", ") + country;
           }
         }
       } catch (err) {
-        console.warn("[GeoIP Lookup Warning] Menggunakan lokasi fallback:", err);
+        console.warn("[GeoIP Lookup Warning] Gagal mendeteksi lokasi:", err);
       }
     }
 
@@ -138,44 +134,12 @@ export async function GET(req: Request) {
       .limit(10);
 
     if (fetchError) {
-      // Jika tabel belum dibuat oleh user, kita kembalikan mock data premium agar aplikasi tetap berfungsi indah!
       if (fetchError.code === "PGRST205" || fetchError.message.includes("does not exist")) {
-        console.warn("[login_logs table not found] Menggunakan fallback data");
-        return NextResponse.json({ 
-          success: true, 
-          fallback: true,
-          logs: [
-            {
-              id: "fallback-active",
-              device: "Desktop",
-              os: "Windows",
-              browser: "Chrome",
-              location: "Sukabumi, Jawa Barat (Mock)",
-              ip_address: "182.253.119.42",
-              created_at: new Date().toISOString(),
-              status: "active"
-            },
-            {
-              id: "fallback-1",
-              device: "Mobile",
-              os: "Android",
-              browser: "Chrome",
-              location: "Sukabumi, Jawa Barat",
-              ip_address: "114.79.12.8",
-              created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-              status: "expired"
-            },
-            {
-              id: "fallback-2",
-              device: "Mobile",
-              os: "iOS",
-              browser: "Safari",
-              location: "Jakarta, DKI Jakarta",
-              ip_address: "182.253.10.99",
-              created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-              status: "expired"
-            }
-          ]
+        console.warn("[login_logs table not found] Jalankan migrasi 013_login_logs.sql");
+        return NextResponse.json({
+          success: true,
+          tableMissing: true,
+          logs: [],
         });
       }
       return NextResponse.json({ error: fetchError.message }, { status: 500 });

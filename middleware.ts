@@ -31,7 +31,15 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public routes (no auth required)
-  const publicRoutes = ["/verify", "/portal", "/api/spmb", "/api/kelulusan"];
+  const publicRoutes = [
+    "/verify",
+    "/portal",
+    "/auth/callback",
+    "/api/spmb",
+    "/api/kelulusan",
+    "/api/proxy-image",
+    "/api/foto-siswa",
+  ];
   if (publicRoutes.some((r) => pathname.startsWith(r))) return supabaseResponse;
 
   // Auth routes (redirect if already logged in)

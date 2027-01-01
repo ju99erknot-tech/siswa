@@ -22,7 +22,7 @@ export interface ImportBulkResult {
 }
 
 // Cascade delete tables (matching siswa.xml hapusData)
-const CASCADE_TABLES = ["buku_izin", "buku_uks", "buku_eskul", "leger_rapor", "catatan_rapor", "buku_prestasi", "buku_pip"] as const;
+const CASCADE_TABLES = ["buku_izin", "buku_uks", "buku_eskul", "leger_rapor", "catatan_rapor", "prestasi", "buku_pip"] as const;
 
 // Valid fields for Supabase upsert to avoid "column does not exist" errors
 const VALID_SISWA_FIELDS = [
@@ -35,7 +35,8 @@ const VALID_SISWA_FIELDS = [
   "nama_wali", "nik_wali", "tahun_lahir_wali", "pendidikan_wali", "pekerjaan_wali", "penghasilan_wali", "hub_keluarga_wali",
   "kelas", "asal_sekolah", "no_peserta_un", "no_ijazah", "skhun", "tahun_masuk", "status_siswa",
   "berat_badan", "tinggi_badan", "lingkar_kepala", "gol_darah", "penyakit_khusus", "layanan_khusus",
-  "penerima_kps", "no_kps", "penerima_kip", "no_kip", "nama_kip", "layak_pip", "alasan_pip", "no_kks", "bank", "no_rekening", "nama_rekening"
+  "penerima_kps", "no_kps", "penerima_kip", "no_kip", "nama_kip", "layak_pip", "alasan_pip", "no_kks", "bank", "no_rekening", "nama_rekening",
+  "url_akta", "url_kk", "url_ijazah", "nomor_skl", "nilai_kelulusan", "status_kelulusan"
 ];
 
 // Helper function to delete photo from Supabase storage
@@ -206,36 +207,37 @@ export function useSiswa() {
     [supabase],
   );
 
-  // Cascade delete: hapus siswa + semua data terkait (matching siswa.xml hapusData)
+  // Cascade delete: hapus siswa dulu agar bila gagal data terkait & foto tetap aman
   const deleteSiswa = useCallback(
     async (id: string, nama: string): Promise<boolean> => {
       try {
-        // Cari data siswa untuk cascade delete dan hapus foto
         const siswa = dataSiswa.find((s) => s.id === id);
-        
-        // Hapus foto dari storage jika ada
-        if (siswa?.foto_url) {
-          await deletePhotoFromStorage(siswa.foto_url);
-        }
-        
+
+        const { error } = await supabase.from("siswa").delete().eq("id", id);
+        if (error) throw error;
+
+        // Bersihkan child records & foto setelah parent berhasil dihapus
         if (siswa?.nisn) {
           for (const table of CASCADE_TABLES) {
-            await supabase.from(table).delete().eq("nisn", siswa.nisn);
+            const { error: childErr } = await supabase.from(table).delete().eq("nisn", siswa.nisn);
+            if (childErr) console.warn(`[deleteSiswa] Gagal bersihkan ${table}:`, childErr.message);
           }
-          // Hapus juga berdasarkan siswa_id untuk rapor/catatan
           await supabase.from("leger_rapor").delete().eq("siswa_id", id);
           await supabase.from("catatan_rapor").delete().eq("siswa_id", id);
         }
-        const { error } = await supabase.from("siswa").delete().eq("id", id);
-        if (error) throw error;
-        toast.success(`"${nama}" & rekam jejak terkait dihapus. Tekan Ctrl+Z untuk batalkan.`);
+        if (siswa?.foto_url) {
+          await deletePhotoFromStorage(siswa.foto_url);
+        }
+
+        qc.invalidateQueries({ queryKey: SISWA_QUERY_KEY });
+        toast.success(`Data "${nama}" & rekam jejak terkait berhasil dihapus.`);
         return true;
       } catch (err: unknown) {
         toast.error("Gagal menghapus: " + (err as Error).message);
         return false;
       }
     },
-    [supabase, dataSiswa],
+    [supabase, dataSiswa, qc],
   );
 
   const deleteBulk = useCallback(

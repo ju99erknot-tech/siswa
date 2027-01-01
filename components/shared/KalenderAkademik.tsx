@@ -74,9 +74,9 @@ export function KalenderAkademik() {
       <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom:'1px solid rgba(255,255,255,0.05)' }}>
         <div className="flex items-center gap-2"><Calendar className="w-4 h-4 text-violet-400" /><h3 className="font-bold text-white/85 text-sm">Kalender</h3></div>
         <div className="flex items-center gap-1">
-          <button onClick={()=>setCur(new Date(y,m-1,1))} className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/05"><ChevronLeft size={14} /></button>
+          <button onClick={()=>setCur(new Date(y,m-1,1))} className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.05]"><ChevronLeft size={14} /></button>
           <span className="text-xs font-bold text-white/60 min-w-[80px] text-center">{MONTHS[m]} {y}</span>
-          <button onClick={()=>setCur(new Date(y,m+1,1))} className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/05"><ChevronRight size={14} /></button>
+          <button onClick={()=>setCur(new Date(y,m+1,1))} className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.05]"><ChevronRight size={14} /></button>
         </div>
       </div>
       <div className="p-4">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Tags, Printer, Info, Grid3X3, User } from "lucide-react";
@@ -37,7 +38,7 @@ export default function LabelMeja() {
   const handlePrintKartu = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked! Please allow popups for this site.');
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
     
@@ -340,7 +341,7 @@ export default function LabelMeja() {
   const handlePrintDenah = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked! Please allow popups for this site.');
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
     

@@ -11,6 +11,8 @@ export async function POST(req: Request) {
     const supabaseAdmin = getSupabaseAdmin();
     const {
       siswa_id,
+      nisn,
+      tanggal_lahir,
       lintang,
       bujur,
       jalur_pendaftaran,
@@ -29,6 +31,23 @@ export async function POST(req: Request) {
         { error: "ID Siswa tidak valid" },
         { status: 400 },
       );
+    }
+
+    // Jika payload menyertakan nisn/tanggal_lahir, verifikasi kepemilikan terhadap siswa_id
+    if (nisn || tanggal_lahir) {
+      const { data: verifiedSiswa } = await supabaseAdmin
+        .from("siswa")
+        .select("id")
+        .eq("id", siswa_id)
+        .eq("nisn", nisn ?? "")
+        .eq("tanggal_lahir", tanggal_lahir ?? "")
+        .single();
+      if (!verifiedSiswa) {
+        return NextResponse.json(
+          { error: "Verifikasi NISN dan Tanggal Lahir tidak cocok." },
+          { status: 403 },
+        );
+      }
     }
 
     // Cek status record yang sudah ada agar tidak menimpa status yang sudah diverifikasi

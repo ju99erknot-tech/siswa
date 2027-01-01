@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import { confirmDialog } from '@/components/shared/ConfirmDialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, ChevronLeft, ChevronRight, Sparkles, Plus, Trash2, Edit3, X } from 'lucide-react'
 import { SCHOOL } from '@/lib/school.config'
@@ -173,7 +174,12 @@ export default function KalenderPage() {
 
   const handleDelete = async (id: string) => {
     if (id.startsWith('f')) { toast.info('Agenda bawaan tidak bisa dihapus'); return }
-    if (!confirm('Hapus agenda ini?')) return
+    const ok = await confirmDialog({
+      title: 'Hapus agenda ini?',
+      description: 'Agenda yang dihapus tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus',
+    })
+    if (!ok) return
     try {
       const supabase = createClient()
       await supabase.from('kalender').delete().eq('id', id)

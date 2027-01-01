@@ -59,6 +59,26 @@ const BC_LABELS: Record<string, string> = {
   surat: "Surat Izin",
   "rekap-absensi": "Rekap Absensi",
   laporan: "Laporan & Analitik",
+  gtk: "Data GTK",
+  pendidik: "Pendidik",
+  tendik: "Tenaga Kependidikan",
+  vault: "Brankas Kredensial",
+  "master-kelas": "Master Kelas",
+  denah: "Denah Duduk",
+  jadwal: "Jadwal Pelajaran",
+  jurnal: "Jurnal Guru",
+  whatsapp: "WhatsApp Blast",
+  wallet: "Digital Wallet",
+  leaderboard: "Leaderboard",
+  kelulusan: "Kelulusan",
+  spmb: "Verifikasi SPMB",
+  "kapsul-waktu": "Kapsul Waktu",
+  cetak: "Print Center",
+  "kartu-pelajar": "Kartu Pelajar",
+  "tabel-custom": "Blanko Tabel",
+  radar: "Radar Anomali Data",
+  facegrid: "Face Grid",
+  insight: "Insight Kelas",
 };
 
 export function Header({ user }: { user: AppUser }) {
@@ -123,7 +143,7 @@ export function Header({ user }: { user: AppUser }) {
       <div className="flex items-center gap-4">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-white/40 hover:text-white/80 hover:bg-white/06 transition-all"
+          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-white/40 hover:text-white/80 hover:bg-white/[0.06] transition-all"
         >
           <Menu size={20} />
         </button>
@@ -131,7 +151,7 @@ export function Header({ user }: { user: AppUser }) {
         <nav className="hidden md:flex items-center gap-2 text-sm">
           <Link
             href="/"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/05 transition-all"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.05] transition-all"
           >
             <Home size={14} />
           </Link>
@@ -351,7 +371,7 @@ export function Header({ user }: { user: AppUser }) {
                         key={label}
                         href={href}
                         onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-white/55 hover:text-white/85 hover:bg-white/05 transition-all group"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-white/55 hover:text-white/85 hover:bg-white/[0.05] transition-all group"
                       >
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 group-hover:text-violet-400 group-hover:bg-violet-500/10 transition-all"

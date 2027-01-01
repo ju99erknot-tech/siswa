@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { FileImage, Printer, Layers, Palette } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -35,7 +36,7 @@ export default function CoverGenerator() {
     
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Please allow popups to print');
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

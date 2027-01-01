@@ -5,6 +5,7 @@
 // ============================================================
 
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { confirmDialog } from "@/components/shared/ConfirmDialog";
 import { useVirtualScroll } from "@/hooks/useVirtualScroll";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -966,7 +967,7 @@ function AIMigrationView({
   const [staging, setStaging] = useState(data);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleValidasiAI = () => {
+  const handleValidasiAI = async () => {
     const dataBelumValid = staging.filter(
       (d) => d.status_validasi === "Menunggu",
     );
@@ -975,9 +976,13 @@ function AIMigrationView({
       return;
     }
 
-    const konfirmasi = confirm(
-      `Sistem akan merapikan ${dataBelumValid.length} data secara LOKAL (Super Cepat & Anti Limit):\n1. Nama Siswa -> HURUF KAPITAL SEMUA\n2. Jenis Kelamin -> L/P\n\nLanjutkan?`,
-    );
+    const konfirmasi = await confirmDialog({
+      title: `Rapikan ${dataBelumValid.length} data secara lokal?`,
+      description:
+        "Nama siswa akan diubah menjadi HURUF KAPITAL SEMUA dan Jenis Kelamin menjadi L/P.",
+      confirmLabel: "Ya, Rapikan",
+      variant: "info",
+    });
     if (!konfirmasi) return;
 
     setStaging((prev) =>

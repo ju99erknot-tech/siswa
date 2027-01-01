@@ -62,7 +62,7 @@ export function TableSkeleton({ rows = 8, cols = 5 }: { rows?: number; cols?: nu
               key={`r${r}-c${c}`}
               className="h-3 rounded-md"
               style={{ 
-                width: `${40 + Math.random() * 80}px`, 
+                width: `${48 + ((r * 17 + c * 29) % 72)}px`, 
                 animationDelay: `${r * 0.08 + c * 0.05}s` 
               }}
             />
@@ -88,7 +88,7 @@ export function TableRowSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols?:
               <Skeleton 
                 className="h-3.5 rounded-md" 
                 style={{ 
-                  width: c === 0 ? '24px' : c === 1 ? '36px' : `${50 + Math.random() * 70}px`,
+                  width: c === 0 ? '24px' : c === 1 ? '36px' : `${56 + ((r * 13 + c * 23) % 64)}px`,
                   animationDelay: `${r * 0.08 + c * 0.04}s`
                 }}
               />

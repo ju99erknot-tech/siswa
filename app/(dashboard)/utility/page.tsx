@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { 
   Tag, Contact, CreditCard, FileStack, ClipboardCheck, 
-  ScrollText, PenTool, QrCode, ImageIcon as LucideImage, MapPin, FileImage, LayoutGrid 
+  ScrollText, PenTool, QrCode, ImageIcon as LucideImage, MapPin, FileImage, Table2, Briefcase, ShieldAlert 
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { uiSound } from "@/lib/audio";
@@ -16,12 +16,13 @@ const tools = [
   { label: "Label Map", href: "/utility/label-arsip", icon: ClipboardCheck, desc: "Pembuat label untuk map arsip / administrasi" },
   { label: "Sampul Rapor", href: "/utility/label-rapor", icon: ScrollText, desc: "Desain sampul identitas untuk rapor siswa" },
   { label: "Tanda Terima", href: "/utility/tanda-terima", icon: PenTool, desc: "Cetak form tanda terima dokumen/barang" },
-  { label: "Blanko Tabel", href: "/utility/tabel-custom", icon: LayoutGrid, desc: "Generator tabel kosong kustom (daftar hadir, nilai, dll)" },
+  { label: "Blanko Tabel", href: "/utility/tabel-custom", icon: Table2, desc: "Generator tabel kosong kustom (daftar hadir, nilai, dll)" },
   { label: "QR Generator", href: "/utility/qr-code", icon: QrCode, desc: "Buat QR code kustom untuk berbagai keperluan" },
   { label: "Album Lulus", href: "/utility/album", icon: LucideImage, desc: "Kompilasi dan cetak album kelulusan siswa" },
-  { label: "e-SPPD", href: "/utility/sppd", icon: CreditCard, desc: "Generator Surat Perintah Perjalanan Dinas" },
+  { label: "e-SPPD", href: "/utility/sppd", icon: Briefcase, desc: "Generator Surat Perintah Perjalanan Dinas" },
   { label: "Peta SPMB", href: "/utility/peta-spmb", icon: MapPin, desc: "Peta zonasi dan pendaftar murid baru" },
   { label: "Upload Foto", href: "/utility/upload-foto", icon: FileImage, desc: "Batch upload pas foto siswa untuk sistem" },
+  { label: "Radar Anomali", href: "/utility/radar", icon: ShieldAlert, desc: "Deteksi NISN duplikat, NIK/KK/foto kosong, dan inkonsistensi data" },
 ];
 
 export default function UtilityPage() {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import { 
   Printer, 
   Plus, 
@@ -86,7 +87,7 @@ export default function BlankoTabelPage() {
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
-      alert("Popup blocked! Please allow popups for this site.");
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

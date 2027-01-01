@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useState, useMemo } from 'react'
+import { confirmDialog } from '@/components/shared/ConfirmDialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   Search, Filter, Camera, 
@@ -29,7 +30,12 @@ export function StudentCard({ siswa, onUpdate }: { siswa: Siswa, onUpdate: (id: 
   const hasPhoto = resolvedFoto && !isError
 
   const handleDelete = async () => {
-    if (!confirm(`Hapus foto untuk ${siswa.nama}?`)) return
+    const ok = await confirmDialog({
+      title: `Hapus foto ${siswa.nama}?`,
+      description: 'Tautan foto profil siswa akan dikosongkan.',
+      confirmLabel: 'Hapus Foto',
+    })
+    if (!ok) return
     setIsDeleting(true)
     const success = await onUpdate(siswa.id, { foto_url: null })
     if (success) {

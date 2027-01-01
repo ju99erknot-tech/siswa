@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import QRCode from "react-qr-code";
 import { QrCode, Printer, Info, Grid3X3, Search, Users, Type, Trash2, Plus } from "lucide-react";
@@ -78,7 +79,10 @@ export default function QRCodeGenerator() {
       }));
     }
 
-    if (listToPrint.length === 0) return alert("Tidak ada data untuk dicetak!");
+    if (listToPrint.length === 0) {
+      toast.warning("Tidak ada data untuk dicetak.");
+      return;
+    }
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;

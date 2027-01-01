@@ -652,7 +652,7 @@ export default function GuruViewClient({ tab }: { tab: string }) {
                             </span>
                           ))}
                           {g.vault.length > 3 && (
-                            <span className="px-2 py-1 rounded-md text-[9px] font-bold text-white/30 bg-white/05 border border-white/10">
+                            <span className="px-2 py-1 rounded-md text-[9px] font-bold text-white/30 bg-white/[0.05] border border-white/10">
                               +{g.vault.length - 3} lagi
                             </span>
                           )}

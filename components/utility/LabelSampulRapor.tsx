@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
   BookMarked,
@@ -50,13 +51,13 @@ export default function LabelSampulRapor() {
     const listToPrint = targetSiswa ? [targetSiswa] : filteredSiswa;
 
     if (listToPrint.length === 0) {
-      alert("Tidak ada data untuk dicetak!");
+      toast.warning("Tidak ada data untuk dicetak.");
       return;
     }
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
-      alert("Popup blocked! Please allow popups for this site.");
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

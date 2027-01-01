@@ -82,7 +82,9 @@
 }
 
 /* ── Reset ──────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; background: linear-gradient(135deg, #050812 0%, #0a1128 50%, #050812 100%) fixed; }
 
 body {
@@ -326,6 +328,8 @@ body.zen-mode .flex.h-screen {
 .badge-amber   { background: rgba(245,158,11,0.12); color: #fbbf24; border: 1px solid rgba(245,158,11,0.20); }
 .badge-violet  { background: rgba(139,92,246,0.12); color: #a78bfa; border: 1px solid rgba(139,92,246,0.20); }
 .badge-pink    { background: rgba(236,72,153,0.12); color: #f472b6; border: 1px solid rgba(236,72,153,0.20); }
+.badge-slate   { background: rgba(148,163,184,0.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.20); }
+.badge-cyan    { background: rgba(34,211,238,0.12);  color: #67e8f9; border: 1px solid rgba(34,211,238,0.20); }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 600; background: var(--bg-active); color: var(--text-muted); border: 1px solid var(--border-subtle); }
 
 /* ── Table ──────────────────────────────────── */

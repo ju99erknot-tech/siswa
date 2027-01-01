@@ -1,260 +1,511 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import {
-  Activity, Shield, Clock, Database, Server, Cpu,
-  Terminal, Sparkles, Command, CheckCircle2, AlertTriangle, Fingerprint,
-  Wifi, Zap, Lock, Users
-} from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useAppStore } from '@/store/app.store'
-import { createClient } from '@/lib/supabase/client'
-import { getGreeting } from '@/lib/utils'
-import { AnimatedCounter } from '@/components/shared/AnimatedCounter'
-import { format } from 'date-fns'
-import { id as idLocale } from 'date-fns/locale'
-import { SCHOOL, BRAND } from '@/lib/school.config'
+  Activity,
+  ArrowRight,
+  BarChart3,
+  Cake,
+  Calendar,
+  ClipboardCheck,
+  Clock,
+  FileText,
+  GraduationCap,
+  MessageSquare,
+  Printer,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Trophy,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+import { useAppStore } from "@/store/app.store";
+import { SCHOOL } from "@/lib/school.config";
+import { getGreeting, getKelasColor } from "@/lib/utils";
+import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 
-const particleData = Array.from({ length: 40 }).map((_, i) => ({
-  left: `${(i * 17) % 100}%`,
-  top: `${(i * 23) % 100}%`,
-  size: (i % 3) + 1.5,
-  duration: (i % 6) + 4,
-  delay: (i % 4),
-  yOffset: -((i % 60) + 40),
-  opacity: (i % 5) * 0.1 + 0.3
-}))
-
-const pulseAnim = {
-  scale: [1, 1.05, 1],
-  opacity: [0.8, 1, 0.8],
-  transition: { repeat: Infinity, duration: 4, ease: "easeInOut" }
+interface StatCardProps {
+  label: string;
+  value: number;
+  sublabel?: string;
+  icon: typeof Users;
+  accent: string;
+  href?: string;
+  delay?: number;
 }
 
-function TypingText({ text }: { text: string }) {
-  const [displayedText, setDisplayedText] = useState('')
-
-  useEffect(() => {
-    let i = 0
-    const timer = setInterval(() => {
-      i++
-      setDisplayedText(text.slice(0, i))
-      if (i >= text.length) clearInterval(timer)
-    }, 40)
-    return () => clearInterval(timer)
-  }, [text])
-
-  return (
-    <p className="text-sm md:text-base font-mono text-cyan-400 min-h-[80px] leading-relaxed whitespace-pre-wrap">
-      {displayedText}
-      <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 0.8 }}>_</motion.span>
-    </p>
-  )
-}
-
-function TelemetryBox({ icon: Icon, label, value, colorClass = 'text-cyan-400', glowColor = 'rgba(34,211,238,0.1)', delay = 0 }: any) {
-  return (
+function StatCard({
+  label,
+  value,
+  sublabel,
+  icon: Icon,
+  accent,
+  href,
+  delay = 0,
+}: StatCardProps) {
+  const card = (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
-      className="flex flex-col p-5 rounded-2xl relative overflow-hidden group transition-all duration-300 hover:scale-[1.03]"
-      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', boxShadow: `0 8px 32px ${glowColor}` }}
+      transition={{ duration: 0.35, delay }}
+      className="group relative overflow-hidden rounded-2xl p-5 border border-white/[0.07] bg-white/[0.025] hover:bg-white/[0.045] hover:border-white/[0.14] transition-all h-full"
     >
-      <div className="absolute top-0 right-0 w-24 h-24 blur-2xl opacity-20 group-hover:opacity-40 transition-opacity" style={{ background: glowColor.replace('0.1', '1') }} />
-      <div className="absolute -bottom-4 -right-4 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110">
-        <Icon size={64} />
+      <div
+        className="absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-20 group-hover:opacity-35 transition-opacity pointer-events-none"
+        style={{ background: accent }}
+      />
+      <div className="flex items-start justify-between relative z-10">
+        <div
+          className="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10"
+          style={{ background: `${accent}1a`, color: accent }}
+        >
+          <Icon size={18} />
+        </div>
+        {href && (
+          <ArrowRight
+            size={15}
+            className="text-white/25 group-hover:text-white/70 group-hover:translate-x-0.5 transition-all"
+          />
+        )}
       </div>
-      <div className="flex items-center gap-2 mb-3 relative z-10">
-        <Icon size={16} className={colorClass} />
-        <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.2em]">{label}</span>
+      <div className="mt-4 relative z-10">
+        <div className="text-3xl font-black text-white tracking-tight leading-none">
+          <AnimatedCounter value={value} duration={900} />
+        </div>
+        <div className="text-xs font-semibold text-white/60 mt-1.5">{label}</div>
+        {sublabel && (
+          <div className="text-[11px] text-white/35 mt-0.5">{sublabel}</div>
+        )}
       </div>
-      <span className="text-3xl font-black text-white tracking-tighter relative z-10 drop-shadow-md">
-        <AnimatedCounter value={typeof value === 'number' ? value : 0} duration={1500} />
-      </span>
     </motion.div>
-  )
+  );
+
+  return href ? <Link href={href}>{card}</Link> : card;
 }
 
 export default function CommandCenterDashboard() {
-  const { user, isFetching, dataSiswa, dataPrestasi, dataGuru, dataKelas } = useAppStore()
-  const router = useRouter()
-  const [stats, setStats] = useState({ total: 0, laki: 0, peremp: 0, prestasi: 0, bdays: 0, guru: 0, kelas: 0 })
-  const [loading, setLoading] = useState(true)
-  const [aiMessage, setAiMessage] = useState('Menghubungkan ke Aurora Core...')
-  const [time, setTime] = useState<Date | null>(null)
+  const {
+    user,
+    pengaturan,
+    dataSiswa,
+    dataGuru,
+    dataKelas,
+    dataPrestasi,
+    dataIzin,
+    toggleSearch,
+    setWaBlastOpen,
+  } = useAppStore();
+
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setTime(new Date())
-    const timer = setInterval(() => setTime(new Date()), 1000)
-    return () => clearInterval(timer)
-  }, [])
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-  useEffect(() => {
-    if (isFetching) {
-      setLoading(true)
-      return
+  const stats = useMemo(() => {
+    const laki = dataSiswa.filter((s) => s.jk === "L").length;
+    const peremp = dataSiswa.filter((s) => s.jk === "P").length;
+    const currentMonth = new Date().getMonth() + 1;
+    const currentDay = new Date().getDate();
+
+    const bdaysMonth = dataSiswa.filter((s) => {
+      if (!s.tanggal_lahir) return false;
+      return new Date(s.tanggal_lahir).getMonth() + 1 === currentMonth;
+    });
+
+    const bdaysToday = bdaysMonth.filter((s) => {
+      if (!s.tanggal_lahir) return false;
+      return new Date(s.tanggal_lahir).getDate() === currentDay;
+    });
+
+    const incompleteCount = dataSiswa.filter(
+      (s) => !s.nik || !s.no_kk || !s.foto_url,
+    ).length;
+
+    const pendingIzin = dataIzin.filter((i) =>
+      String(i.status || "").toLowerCase().includes("menunggu"),
+    ).length;
+
+    // Distribusi per kelas
+    const byKelas = new Map<string, number>();
+    for (const s of dataSiswa) {
+      const k = s.kelas?.trim() || "Belum Diatur";
+      byKelas.set(k, (byKelas.get(k) || 0) + 1);
     }
-    
-    setLoading(true)
-    const now = new Date()
-    const currentMonth = now.getMonth() + 1
-    const bdaysCount = dataSiswa.filter(s => {
-      if (!s.tanggal_lahir) return false
-      return new Date(s.tanggal_lahir).getMonth() + 1 === currentMonth
-    }).length
+    const kelasDistribution = Array.from(byKelas.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], "id"))
+      .map(([kelas, count]) => ({
+        kelas,
+        count,
+        color: getKelasColor(kelas),
+      }));
+    const maxKelasCount = Math.max(1, ...kelasDistribution.map((k) => k.count));
 
-    setStats({
+    return {
       total: dataSiswa.length,
-      laki: dataSiswa.filter(s => s.jk === 'L').length,
-      peremp: dataSiswa.filter(s => s.jk === 'P').length,
-      prestasi: dataPrestasi.length,
-      bdays: bdaysCount,
+      laki,
+      peremp,
       guru: dataGuru.length,
-      kelas: dataKelas.length
-    })
+      kelas: dataKelas.length,
+      prestasi: dataPrestasi.length,
+      incompleteCount,
+      pendingIzin,
+      bdaysMonth,
+      bdaysToday,
+      kelasDistribution,
+      maxKelasCount,
+    };
+  }, [dataSiswa, dataGuru, dataKelas, dataPrestasi, dataIzin]);
 
-    // Generate AI Intelligence Summary
-    setTimeout(() => {
-      setAiMessage(
-        `${getGreeting(user?.name?.split(' ')[0])}. \n` +
-        `Aurora Core mendeteksi ${dataSiswa.length} data siswa, ${dataGuru.length} guru aktif, dan ${dataKelas.length} rombongan belajar. \n` +
-        (bdaysCount > 0 ? `Terdapat ${bdaysCount} siswa yang merayakan ulang tahun bulan ini! 🎉 \n` : '') +
-        `Seluruh modul sinkronisasi beroperasi normal.`
-      )
-      setLoading(false)
-    }, 800)
-  }, [isFetching, dataSiswa, dataPrestasi, dataGuru, dataKelas, user])
+  const schoolName = pengaturan?.nama_sekolah || SCHOOL.nama;
+
+  const quickActions = [
+    {
+      label: "Tambah Siswa",
+      desc: "Input data baru",
+      href: "/siswa/tambah",
+      icon: UserPlus,
+      color: "#8b5cf6",
+    },
+    {
+      label: "Absensi Harian",
+      desc: "Catat kehadiran",
+      href: "/absensi",
+      icon: ClipboardCheck,
+      color: "#10b981",
+    },
+    {
+      label: "Laporan & Analitik",
+      desc: "Grafik & ekspor XLSX",
+      href: "/laporan",
+      icon: BarChart3,
+      color: "#22d3ee",
+    },
+    {
+      label: "Radar Anomali",
+      desc: "Cek data kosong/ganda",
+      href: "/utility/radar",
+      icon: ShieldAlert,
+      color: "#f59e0b",
+    },
+    {
+      label: "Kelulusan & SKL",
+      desc: "Atur status kelas 6",
+      href: "/kelulusan",
+      icon: GraduationCap,
+      color: "#a78bfa",
+    },
+    {
+      label: "Print Center",
+      desc: "Cetak dokumen resmi",
+      href: "/cetak",
+      icon: Printer,
+      color: "#60a5fa",
+    },
+    {
+      label: "Kalender Akademik",
+      desc: "Agenda & kegiatan",
+      href: "/kalender",
+      icon: Calendar,
+      color: "#f472b6",
+    },
+    {
+      label: "WhatsApp Blast",
+      desc: "Kirim info ke wali",
+      action: () => setWaBlastOpen(true),
+      icon: MessageSquare,
+      color: "#34d399",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#050811] flex items-center justify-center p-4 md:p-8 relative overflow-hidden">
-
-      {/* Sci-Fi Tech Grid & Data Particles */}
-      <div className="absolute inset-0 bg-[#050811] overflow-hidden pointer-events-none">
-        
-        {/* Animated Perspective Grid — violet-cyan blend to bridge sidebar color */}
-        <div className="absolute inset-0 opacity-[0.12]" style={{
-          backgroundImage: `
-            linear-gradient(rgba(139, 92, 246, 0.3) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(34, 211, 238, 0.2) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-          backgroundPosition: 'center center',
-          maskImage: 'radial-gradient(ellipse at center, black 10%, transparent 80%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at center, black 10%, transparent 80%)'
-        }} />
-
-        {/* Floating Code Particles */}
-        <div className="absolute inset-0">
-          {particleData.map((p, i) => (
-            <motion.div
-              key={i}
-              className="absolute bg-cyan-400 rounded-full mix-blend-screen shadow-[0_0_10px_rgba(34,211,238,0.8)]"
-              style={{
-                left: p.left,
-                top: p.top,
-                width: p.size,
-                height: p.size,
-              }}
-              animate={{
-                y: [0, p.yOffset],
-                opacity: [0, p.opacity, 0],
-                scale: [0.5, 1.2, 0.5]
-              }}
-              transition={{
-                duration: p.duration,
-                repeat: Infinity,
-                delay: p.delay,
-                ease: "easeInOut"
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Subtle Ambient Glows */}
-        <div className="absolute top-0 left-1/4 w-[50%] h-[50%] rounded-full opacity-[0.15] blur-[120px]" style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }} />
-        <div className="absolute bottom-0 right-1/4 w-[50%] h-[50%] rounded-full opacity-[0.08] blur-[100px]" style={{ background: 'radial-gradient(circle, #06b6d4, transparent)' }} />
-      </div>
-
-      <div className="w-full max-w-6xl relative z-10 flex flex-col gap-8">
-
-        {/* Top Header: Commander Info */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      {/* Hero Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-3xl p-6 sm:p-7 border border-white/[0.08] bg-gradient-to-br from-violet-600/15 via-[#0d1221] to-cyan-500/10"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative z-10">
           <div>
-            <h1 className="text-3xl font-black text-white uppercase tracking-widest flex items-center gap-3">
-              <Shield className="text-cyan-400" /> COMMAND CENTER
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-violet-500/15 border border-violet-500/25 text-violet-300 mb-3">
+              <Sparkles size={12} /> {schoolName}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              {getGreeting(user?.name)}
             </h1>
-            <p className="text-xs text-white/40 font-mono mt-1">
-              NODE: {BRAND.version} // SECURE CONNECTION // {SCHOOL.nama}
+            <p className="text-sm text-white/55 mt-1.5 max-w-xl">
+              Ringkasan operasional kesiswaan, data yang perlu ditindak lanjuti,
+              dan akses cepat ke modul utama.
             </p>
           </div>
-          <div className="flex items-center gap-4 bg-white/[0.02] border border-white/[0.05] p-3 rounded-2xl backdrop-blur-md">
-            <Clock size={16} className="text-violet-400" />
-            <span className="font-mono text-sm text-white/80 tracking-widest">{time ? format(time, 'HH:mm:ss') : '--:--:--'}</span>
-            <div className="w-px h-4 bg-white/20" />
-            <span className="text-[10px] font-bold text-emerald-400 tracking-widest uppercase">Live</span>
-          </div>
-        </motion.div>
 
-        {/* The Core: AI Orb & Main Intelligence */}
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.2 }} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleSearch}
+              className="flex items-center gap-2.5 h-11 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-sm text-white/65 hover:text-white transition-all"
+            >
+              <Search size={15} />
+              <span>Cari Cepat</span>
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-white/10 text-white/60 font-mono">
+                Ctrl+K
+              </kbd>
+            </button>
 
-          {/* AI Orb (Left) */}
-          <div className="lg:col-span-4 flex items-center justify-center p-12 relative">
-            {/* Hologram Rings */}
-            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: "linear" }} className="absolute w-64 h-64 border border-cyan-500/20 rounded-full border-dashed" />
-            <motion.div animate={{ rotate: -360 }} transition={{ repeat: Infinity, duration: 15, ease: "linear" }} className="absolute w-52 h-52 border-2 border-violet-500/10 rounded-full" />
-
-            {/* The Orb */}
-            <motion.div animate={pulseAnim} className="relative w-32 h-32 rounded-full flex items-center justify-center shadow-[0_0_80px_rgba(34,211,238,0.4)]" style={{ background: 'radial-gradient(circle at 30% 30%, #a78bfa, #06b6d4, #000)' }}>
-              <div className="absolute inset-0 rounded-full blur-md opacity-50 bg-gradient-to-tr from-cyan-400 to-violet-500" />
-              <Sparkles className="text-white relative z-10 opacity-80" size={32} />
-            </motion.div>
-          </div>
-
-          {/* AI Terminal Output (Right) */}
-          <div className="lg:col-span-8 bg-black/40 backdrop-blur-xl border border-white/[0.05] rounded-2xl p-8 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-50" />
-
-            <div className="flex items-center gap-2 mb-6">
-              <Terminal size={16} className="text-cyan-400" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/50">Aurora AI Output</span>
-            </div>
-
-            {loading ? (
-              <div className="h-[80px] flex items-center gap-3 text-cyan-400/50 font-mono text-sm">
-                <Loader /> Decoding telemetry...
+            <div className="flex items-center gap-2.5 h-11 px-4 rounded-xl bg-black/30 border border-white/[0.08]">
+              <Clock size={15} className="text-cyan-400" />
+              <div className="leading-tight">
+                <div className="font-mono text-sm font-bold text-white/90">
+                  {now ? format(now, "HH:mm:ss") : "--:--:--"}
+                </div>
+                <div className="text-[10px] text-white/40">
+                  {now
+                    ? format(now, "EEEE, d MMM yyyy", { locale: idLocale })
+                    : "Memuat..."}
+                </div>
               </div>
-            ) : (
-              <TypingText text={aiMessage} />
-            )}
+            </div>
           </div>
-        </motion.div>
+        </div>
+      </motion.div>
 
-        {/* Lower Section: Real Data HUD */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 relative z-10 mt-4">
-          <TelemetryBox icon={Users} label="Total Siswa" value={stats.total} colorClass="text-cyan-400" glowColor="rgba(34,211,238,0.15)" delay={0.4} />
-          <TelemetryBox icon={Shield} label="Siswa Laki-laki" value={stats.laki} colorClass="text-blue-400" glowColor="rgba(96,165,250,0.15)" delay={0.5} />
-          <TelemetryBox icon={Sparkles} label="Siswa Perempuan" value={stats.peremp} colorClass="text-pink-400" glowColor="rgba(244,114,182,0.15)" delay={0.6} />
-          <TelemetryBox icon={Activity} label="Guru Aktif" value={stats.guru} colorClass="text-amber-400" glowColor="rgba(251,191,36,0.15)" delay={0.7} />
-          <TelemetryBox icon={Database} label="Master Kelas" value={stats.kelas} colorClass="text-emerald-400" glowColor="rgba(52,211,153,0.15)" delay={0.8} />
-          <TelemetryBox icon={Terminal} label="Prestasi" value={stats.prestasi} colorClass="text-violet-400" glowColor="rgba(139,92,246,0.15)" delay={0.9} />
+      {/* Primary KPI Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <StatCard
+          label="Total Siswa"
+          value={stats.total}
+          sublabel={`${stats.laki} L · ${stats.peremp} P`}
+          icon={Users}
+          accent="#22d3ee"
+          href="/siswa"
+          delay={0.05}
+        />
+        <StatCard
+          label="GTK Aktif"
+          value={stats.guru}
+          sublabel="Pendidik & Tendik"
+          icon={Activity}
+          accent="#f59e0b"
+          href="/gtk/pendidik"
+          delay={0.1}
+        />
+        <StatCard
+          label="Rombongan Belajar"
+          value={stats.kelas}
+          sublabel={`TA ${pengaturan?.tahun_ajaran || SCHOOL.tahunAjaran}`}
+          icon={GraduationCap}
+          accent="#10b981"
+          href="/master-kelas"
+          delay={0.15}
+        />
+        <StatCard
+          label="Prestasi"
+          value={stats.prestasi}
+          sublabel="Tercatat"
+          icon={Trophy}
+          accent="#8b5cf6"
+          href="/prestasi"
+          delay={0.2}
+        />
+        <StatCard
+          label="Data Belum Lengkap"
+          value={stats.incompleteCount}
+          sublabel="NIK / KK / Foto kosong"
+          icon={ShieldAlert}
+          accent="#f43f5e"
+          href="/utility/radar"
+          delay={0.25}
+        />
+        <StatCard
+          label="Izin Menunggu"
+          value={stats.pendingIzin}
+          sublabel="Perlu verifikasi"
+          icon={FileText}
+          accent="#60a5fa"
+          href="/surat"
+          delay={0.3}
+        />
+      </div>
+
+      {/* Middle Section: Quick Actions + Birthdays */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Quick Actions */}
+        <div className="lg:col-span-8 rounded-2xl p-5 sm:p-6 border border-white/[0.07] bg-white/[0.02]">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-bold text-white/95">Aksi Cepat</h2>
+              <p className="text-xs text-white/40 mt-0.5">
+                Pintasan menuju modul harian yang paling sering digunakan
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+              const inner = (
+                <div className="group flex flex-col gap-2.5 p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.14] transition-all h-full text-left cursor-pointer">
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center"
+                    style={{ background: `${item.color}1c`, color: item.color }}
+                  >
+                    <Icon size={17} />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white/90 group-hover:text-white">
+                      {item.label}
+                    </div>
+                    <div className="text-[11px] text-white/40 mt-0.5">
+                      {item.desc}
+                    </div>
+                  </div>
+                </div>
+              );
+
+              if (item.action) {
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={item.action}
+                    className="h-full"
+                  >
+                    {inner}
+                  </button>
+                );
+              }
+              return (
+                <Link key={item.label} href={item.href!} className="h-full">
+                  {inner}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Global Command Prompt Hint */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.6 }} transition={{ duration: 1, delay: 1.2 }} className="mt-8 flex flex-col items-center justify-center gap-3 hover:opacity-100 transition-opacity">
-          <Fingerprint size={24} className="text-violet-400 animate-pulse" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50 text-center max-w-sm">
-            Tampilan khusus komando. Untuk mengelola data spesifik, navigasikan melalui menu di sebelah kiri.
-          </p>
-        </motion.div>
+        {/* Birthday & Attention Card */}
+        <div className="lg:col-span-4 rounded-2xl p-5 sm:p-6 border border-white/[0.07] bg-white/[0.02] flex flex-col gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/25 flex items-center justify-center text-pink-400">
+              <Cake size={17} />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-white/95">
+                Ulang Tahun Bulan Ini
+              </h2>
+              <p className="text-[11px] text-white/40">
+                {stats.bdaysToday.length > 0
+                  ? `${stats.bdaysToday.length} siswa berulang tahun hari ini`
+                  : `${stats.bdaysMonth.length} siswa di bulan ini`}
+              </p>
+            </div>
+          </div>
 
+          <div className="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1">
+            {stats.bdaysMonth.length === 0 ? (
+              <div className="py-8 text-center text-xs text-white/35">
+                Tidak ada siswa yang berulang tahun bulan ini.
+              </div>
+            ) : (
+              stats.bdaysMonth.slice(0, 6).map((s) => {
+                const isToday = stats.bdaysToday.some((t) => t.id === s.id);
+                return (
+                  <Link
+                    key={s.id}
+                    href={`/siswa/${s.id}`}
+                    className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white/90 truncate">
+                        {s.nama}
+                      </div>
+                      <div className="text-[10px] text-white/40">
+                        Kelas {s.kelas || "-"}
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        isToday
+                          ? "bg-pink-500/20 text-pink-300 border border-pink-500/30"
+                          : "bg-white/[0.06] text-white/55"
+                      }`}
+                    >
+                      {isToday
+                        ? "Hari Ini"
+                        : s.tanggal_lahir
+                          ? format(new Date(s.tanggal_lahir), "d MMM", {
+                              locale: idLocale,
+                            })
+                          : "-"}
+                    </span>
+                  </Link>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Distribution per Class */}
+      <div className="rounded-2xl p-5 sm:p-6 border border-white/[0.07] bg-white/[0.02]">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-base font-bold text-white/95">
+              Sebaran Siswa per Kelas
+            </h2>
+            <p className="text-xs text-white/40 mt-0.5">
+              Visualisasi jumlah siswa aktif di setiap rombongan belajar
+            </p>
+          </div>
+          <Link
+            href="/kelas"
+            className="text-xs font-semibold text-violet-400 hover:text-violet-300 flex items-center gap-1"
+          >
+            Lihat Detail <ArrowRight size={13} />
+          </Link>
+        </div>
+
+        {stats.kelasDistribution.length === 0 ? (
+          <div className="py-8 text-center text-xs text-white/35">
+            Belum ada data siswa untuk ditampilkan.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+            {stats.kelasDistribution.map((item) => {
+              const pct = Math.round((item.count / stats.maxKelasCount) * 100);
+              return (
+                <div key={item.kelas} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white/80">
+                      Kelas {item.kelas}
+                    </span>
+                    <span className="font-mono text-white/55">
+                      {item.count} siswa
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.6, ease: "easeOut" }}
+                      className="h-full rounded-full"
+                      style={{ background: item.color }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
-  )
-}
-
-function Loader() {
-  return <div className="w-4 h-4 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+  );
 }

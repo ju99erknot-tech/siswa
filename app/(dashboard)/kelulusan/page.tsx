@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { confirmDialog } from "@/components/shared/ConfirmDialog";
 import {
   GraduationCap, Save, Loader2, CheckCircle, XCircle, Search,
   ToggleLeft, ToggleRight, Calendar, MessageSquare, Users,
@@ -248,7 +249,14 @@ export default function KelulusanPage() {
 
   // Reset semua
   const bulkReset = async () => {
-    if (!confirm("Yakin ingin mereset status kelulusan SEMUA siswa kelas 6?")) return;
+    const ok = await confirmDialog({
+      title: "Reset Semua Status Kelulusan?",
+      description:
+        "Seluruh siswa kelas 6 akan dikembalikan ke status belum ditentukan. Pastikan Anda sudah mencadangkan data.",
+      confirmLabel: "Ya, Reset Semua",
+      variant: "danger",
+    });
+    if (!ok) return;
     setSaving(true);
     const ids = siswaList.map(s => s.id);
     const { error } = await supabase.from("siswa").update({ status_kelulusan: null }).in("id", ids);

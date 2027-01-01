@@ -1,8 +1,11 @@
 "use client";
 
 import { useAppStore } from "@/store/app.store";
-import { WhatsAppBlast } from "./WhatsAppBlast";
-import { SiswaDetail360 } from "../siswa/SiswaDetail360";
+import {
+  LazyWhatsAppBlast as WhatsAppBlast,
+  LazySiswaDetail360 as SiswaDetail360,
+} from "./LazyComponents";
+import { ConfirmDialogHost } from "./ConfirmDialog";
 import { useRouter } from "next/navigation";
 
 export function GlobalModals() {
@@ -24,6 +27,7 @@ export function GlobalModals() {
           }
         }}
       />
+      <ConfirmDialogHost />
     </>
   );
 }

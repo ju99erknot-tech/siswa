@@ -1,15 +1,44 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { createClient as createServerClient } from "@/lib/supabase/server";
+
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? "")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
+async function verifyAdmin() {
+  const supabaseServer = await createServerClient();
+  const { data: { user }, error } = await supabaseServer.auth.getUser();
+  if (error || !user?.email) {
+    return { ok: false as const, status: 401, error: "Unauthorized" };
+  }
+  const email = user.email.toLowerCase();
+  const isAdmin =
+    ADMIN_EMAILS.includes(email) || email.endsWith("@admin.sd.belajar.id");
+  if (!isAdmin) {
+    return { ok: false as const, status: 403, error: "Forbidden: Admin only" };
+  }
+  return { ok: true as const, user };
+}
 
 // Buat client Supabase dengan Service Role Key (Bypass RLS)
 // Hanya gunakan ini di Server-Side API, JANGAN pernah panggil di Client-Side
-const getSupabaseAdmin = () => createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+const getSupabaseAdmin = () => {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi di server.");
+  }
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey);
+};
 
 export async function POST(req: Request) {
   try {
+    const auth = await verifyAdmin();
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     const body = await req.json();
     const { email, nama, nip, jk, no_wa, foto_url, kategori, status_aktif } =
       body;
@@ -84,6 +113,11 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const auth = await verifyAdmin();
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     const body = await req.json();
     const {
       id,

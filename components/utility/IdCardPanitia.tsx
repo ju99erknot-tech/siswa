@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
   Printer,
@@ -70,7 +71,7 @@ export default function IdCardPanitia() {
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
-      alert("Please allow popups to print");
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

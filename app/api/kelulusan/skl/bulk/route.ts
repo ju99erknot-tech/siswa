@@ -9,13 +9,26 @@ const getSupabaseAdmin = () =>
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? "")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
 export async function GET(req: Request) {
   try {
-    // 1. Check authentication
+    // 1. Check authentication & role (admin/guru only)
     const supabaseServer = await createServerClient();
     const { data: { user } } = await supabaseServer.auth.getUser();
-    if (!user) {
+    if (!user?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const email = user.email.toLowerCase();
+    const isStaff =
+      ADMIN_EMAILS.includes(email) ||
+      email.endsWith("@admin.sd.belajar.id") ||
+      email.endsWith("@guru.sd.belajar.id");
+    if (!isStaff) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const supabase = getSupabaseAdmin();

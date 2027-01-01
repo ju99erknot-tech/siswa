@@ -18,7 +18,7 @@ const CASCADE_TABLES = [
   "buku_eskul",
   "leger_rapor",
   "catatan_rapor",
-  "buku_prestasi",
+  "prestasi",
   "buku_pip",
 ] as const;
 
@@ -90,7 +90,7 @@ export function useAlumni() {
       try {
         const { error } = await supabase
           .from("alumni")
-          .update({ ...data, updated_at: new Date().toISOString() })
+          .update(data)
           .eq("id", id);
         if (error) throw error;
         toast.success("Data alumni diperbarui!");

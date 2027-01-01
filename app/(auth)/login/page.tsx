@@ -106,7 +106,11 @@ function LoginContent() {
 
       uiSound.playSuccess()
       toast.success('Selamat Datang Kembali!')
-      const redirect = searchParams.get('redirect') || '/'
+      const rawRedirect = searchParams.get('redirect') || '/'
+      const redirect =
+        rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.includes('@')
+          ? rawRedirect
+          : '/'
       router.push(redirect)
       router.refresh()
     } catch (err: unknown) {

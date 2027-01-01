@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
+import { confirmDialog } from "@/components/shared/ConfirmDialog";
 import {
   useReactTable,
   getCoreRowModel,
@@ -208,9 +209,13 @@ export default function SiswaTable({
             </Link>
             {onDelete && (
               <button
-                onClick={() => {
-                  if (confirm(`Hapus "${row.original.nama}"?`))
-                    onDelete(row.original.id, row.original.nama);
+                onClick={async () => {
+                  const ok = await confirmDialog({
+                    title: `Hapus "${row.original.nama}"?`,
+                    description: "Data siswa beserta riwayat terkait akan dihapus.",
+                    confirmLabel: "Hapus",
+                  });
+                  if (ok) onDelete(row.original.id, row.original.nama);
                 }}
                 className="p-1.5 rounded-lg text-red-400/60 hover:text-red-400 hover:bg-red-500/10 transition-all"
                 title="Hapus Siswa"
@@ -263,8 +268,13 @@ export default function SiswaTable({
               <MessageCircle className="w-3.5 h-3.5" /> Blast WA
             </button>
             <button
-              onClick={() => {
-                if (confirm(`Hapus ${selectedIds.length} siswa terpilih?`)) {
+              onClick={async () => {
+                const ok = await confirmDialog({
+                  title: `Hapus ${selectedIds.length} siswa terpilih?`,
+                  description: "Seluruh data siswa yang dipilih beserta riwayatnya akan dihapus.",
+                  confirmLabel: `Hapus ${selectedIds.length} Siswa`,
+                });
+                if (ok) {
                   onDeleteBulk(selectedIds);
                   setRowSelection({});
                 }

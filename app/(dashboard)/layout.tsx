@@ -11,7 +11,6 @@ import { MobileBottomNav } from "../../components/layout/MobileBottomNav";
 import {
   LazyCommandPalette as CommandPalette,
   LazyVoiceCommandEngine as VoiceCommandEngine,
-  LazyWhatsAppBlast as WhatsAppBlast,
   LazyAIChat as AIChat,
 } from "../../components/shared/LazyComponents";
 import StoreInitializer from "../../components/StoreInitializer";

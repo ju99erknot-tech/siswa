@@ -4,10 +4,6 @@
 
 import { SCHOOL } from "./school.config";
 
-const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-const BASE_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-
 interface GeminiPart {
   text?: string;
   inlineData?: { mimeType: string; data: string };
@@ -19,18 +15,19 @@ interface GeminiRequest {
 }
 
 async function callAPI(payload: GeminiRequest): Promise<string> {
-  if (!API_KEY) throw new Error("NEXT_PUBLIC_GEMINI_API_KEY tidak diset");
-  const res = await fetch(`${BASE_URL}?key=${API_KEY}`, {
+  const res = await fetch("/api/ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ payload }),
   });
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error?.message || "Gemini API Error");
+    throw new Error(data?.error || "Gemini API Error");
   }
-  const data = await res.json();
-  return data.candidates[0].content.parts[0].text as string;
+  if (typeof data?.text !== "string") {
+    throw new Error("Respons AI tidak valid atau kosong.");
+  }
+  return data.text;
 }
 
 // ── Text Generation ──────────────────────────────────────────

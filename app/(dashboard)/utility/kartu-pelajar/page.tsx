@@ -18,9 +18,10 @@ import {
 import QRCode from "react-qr-code";
 import { formatTanggal, getFotoPublic, getKelasColor } from "@/lib/utils";
 import { useAppStore } from "@/store/app.store";
+import { SCHOOL } from "@/lib/school.config";
 import type { Siswa } from "@/types";
 
-const SCHOOL_NAME = process.env.NEXT_PUBLIC_SCHOOL_NAME || "SDN 02 CIBADAK";
+const SCHOOL_NAME = SCHOOL.nama;
 
 export default function KartuPelajarPage() {
   const { data: siswaList } = useSiswa();

@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useState } from 'react'
+import { confirmDialog } from '@/components/shared/ConfirmDialog'
 import {
   CheckCircle2, Loader2, Bot, X, Check, ArrowLeft, Database, Sparkles,
 } from 'lucide-react'
@@ -45,10 +46,16 @@ export default function MigrationHubPage() {
     )
   }
 
-  const handleValidasiAI = () => {
+  const handleValidasiAI = async () => {
     const belumValid = stagingData.filter((d: any) => d.status_validasi === 'Menunggu')
     if (belumValid.length === 0) { toast.info('Semua data sudah tervalidasi!'); return }
-    if (!confirm(`Rapikan ${belumValid.length} data: Nama → KAPITAL, JK → L/P. Lanjutkan?`)) return
+    const ok = await confirmDialog({
+      title: `Rapikan ${belumValid.length} data staging?`,
+      description: 'Nama siswa akan diubah ke HURUF KAPITAL dan jenis kelamin menjadi L/P.',
+      confirmLabel: 'Ya, Rapikan',
+      variant: 'info',
+    })
+    if (!ok) return
     const updated = stagingData.map((s: any) => {
       if (s.status_validasi !== 'Menunggu') return s
       const u = { ...s }
@@ -74,8 +81,14 @@ export default function MigrationHubPage() {
     }
   }
 
-  const handleBatal = () => {
-    if (confirm('Yakin ingin membatalkan? Data staging akan dihapus.')) { setStagingData([]); router.push('/siswa') }
+  const handleBatal = async () => {
+    const ok = await confirmDialog({
+      title: 'Batalkan proses migrasi?',
+      description: 'Seluruh data staging yang belum disimpan akan dihapus.',
+      confirmLabel: 'Ya, Batalkan',
+      variant: 'warning',
+    })
+    if (ok) { setStagingData([]); router.push('/siswa') }
   }
 
   if (stage === 'saving') return (

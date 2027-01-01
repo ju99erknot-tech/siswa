@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { confirmDialog } from "@/components/shared/ConfirmDialog";
 import { Rocket, Plus, Loader2, Trash2, Music } from "lucide-react";
 import { useEskul } from "@/hooks/useEskul";
 import { formatTanggal } from "@/lib/utils";
@@ -242,9 +243,13 @@ export default function EskulPage() {
                   </ATCell>
                   <ATCell>
                     <button
-                      onClick={() => {
-                        if (confirm(`Hapus data "${e.nama}"?`))
-                          deleteEskul(e.id);
+                      onClick={async () => {
+                        const ok = await confirmDialog({
+                          title: `Hapus eskul "${e.nama}"?`,
+                          description: "Catatan ekstrakurikuler siswa ini akan dihapus.",
+                          confirmLabel: "Hapus",
+                        });
+                        if (ok) deleteEskul(e.id);
                       }}
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-rose-400/50 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
                     >

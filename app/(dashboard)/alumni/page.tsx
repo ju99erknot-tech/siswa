@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { confirmDialog } from "@/components/shared/ConfirmDialog";
 import { GraduationCap, Plus, Telescope, Loader2, Trash2 } from "lucide-react";
 import { useAlumni } from "@/hooks/useAlumni";
 import { formatTanggal } from "@/lib/utils";
@@ -233,9 +234,13 @@ export default function AlumniPage() {
                   </ATCell>
                   <ATCell>
                     <button
-                      onClick={() => {
-                        if (confirm(`Hapus data "${a.nama}"?`))
-                          deleteAlumni(a.id, a.nisn);
+                      onClick={async () => {
+                        const ok = await confirmDialog({
+                          title: `Hapus alumni "${a.nama}"?`,
+                          description: "Data alumni ini akan dihapus permanen.",
+                          confirmLabel: "Hapus",
+                        });
+                        if (ok) deleteAlumni(a.id, a.nisn);
                       }}
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-rose-400/50 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
                     >

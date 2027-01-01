@@ -15,6 +15,51 @@ function getCorsOrigin(request: NextRequest): string {
   return ALLOWED_ORIGINS.has(origin) ? origin : ''
 }
 
+// ── Allowed image hosts (anti-SSRF allowlist) ────────────────
+const ALLOWED_IMAGE_HOSTS = [
+  'blogger.googleusercontent.com',
+  'lh3.googleusercontent.com',
+  'lh4.googleusercontent.com',
+  'drive.google.com',
+  'ui-avatars.com',
+]
+
+function isAllowedImageUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+
+    const hostname = parsed.hostname.toLowerCase()
+    // Block localhost and private IP literals
+    if (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname.startsWith('10.') ||
+      hostname.startsWith('192.168.') ||
+      hostname.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    ) {
+      return false
+    }
+
+    if (ALLOWED_IMAGE_HOSTS.includes(hostname)) return true
+    if (hostname.endsWith('.supabase.co')) return true
+    if (hostname.endsWith('.googleusercontent.com')) return true
+
+    const configuredSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    if (configuredSupabase) {
+      try {
+        if (hostname === new URL(configuredSupabase).hostname.toLowerCase()) return true
+      } catch { /* ignore */ }
+    }
+
+    return false
+  } catch {
+    return false
+  }
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -25,9 +70,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Image URL is required' }, { status: 400 })
     }
 
-    // Validate that it's an external URL (http/https)
-    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-      return NextResponse.json({ error: 'Only http/https URLs are allowed' }, { status: 400 })
+    if (!isAllowedImageUrl(imageUrl)) {
+      return NextResponse.json({ error: 'Image host is not allowed' }, { status: 403 })
     }
 
     // Fetch the image
@@ -41,9 +85,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to fetch image' }, { status: response.status })
     }
 
+    // Ensure response is actually an image (prevent HTML/JS proxying)
+    const contentType = response.headers.get('content-type') || ''
+    if (!contentType.toLowerCase().startsWith('image/')) {
+      return NextResponse.json({ error: 'Target URL did not return an image' }, { status: 415 })
+    }
+
     // Get the image data
     const imageBuffer = await response.arrayBuffer()
-    const contentType = response.headers.get('content-type') || 'image/jpeg'
 
     // Return the image with proper CORS headers
     return new NextResponse(imageBuffer, {

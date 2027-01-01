@@ -36,3 +36,7 @@ next-env.d.ts
 
 # scratch files
 /scratch/
+
+# student data exports
+/*.xlsx
+/*.xls

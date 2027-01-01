@@ -307,7 +307,7 @@ export default function DigitalWalletPage() {
                 <ATRow key={p.id}>
                   <ATCell>
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-white/[0.02] border border-white/05 flex items-center justify-center text-white/20 text-xs font-bold">
+                      <div className="w-9 h-9 rounded-lg bg-white/[0.02] border border-white/[0.05] flex items-center justify-center text-white/20 text-xs font-bold">
                         {p.nama.charAt(0)}
                       </div>
                       <div>

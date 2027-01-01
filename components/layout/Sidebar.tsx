@@ -56,6 +56,10 @@ import {
   CalendarDays,
   Printer,
   Clock,
+  Settings,
+  ShieldAlert,
+  Table2,
+  Briefcase,
 } from "lucide-react";
 import { useAppStore } from "@/store/app.store";
 import { cn } from "@/lib/utils";
@@ -176,6 +180,7 @@ const NAV_SECTIONS: NavSection[] = [
           { label: "Buku Alumni", href: "/alumni", icon: GraduationCap },
           { label: "Kapsul Waktu", href: "/kapsul-waktu", icon: Clock },
           { label: "Tracer Study", href: "/tracer", icon: Telescope },
+          { label: "Laporan & Analitik", href: "/laporan", icon: BarChart3 },
           { label: "Ekspor Data", href: "/ekspor", icon: Download },
           { label: "Print Center", href: "/cetak", icon: Printer },
         ],
@@ -211,19 +216,25 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Blanko Tabel",
             href: "/utility/tabel-custom",
-            icon: LayoutGrid,
+            icon: Table2,
           },
           { label: "QR Generator", href: "/utility/qr-code", icon: QrCode },
           { label: "Album Lulus", href: "/utility/album", icon: LucideImage },
-          { label: "e-SPPD", href: "/utility/sppd", icon: CreditCard },
+          { label: "e-SPPD", href: "/utility/sppd", icon: Briefcase },
           { label: "Peta SPMB", href: "/utility/peta-spmb", icon: MapPin },
           {
             label: "Upload Foto",
             href: "/utility/upload-foto",
             icon: FileImage,
           },
+          {
+            label: "Radar Anomali",
+            href: "/utility/radar",
+            icon: ShieldAlert,
+          },
         ],
       },
+      { label: "Pengaturan", icon: Settings, href: "/pengaturan" },
     ],
   },
 ];
@@ -387,7 +398,7 @@ function SidebarContent({
     switch (href) {
       case "/siswa":
         return store.dataSiswa?.length || null;
-      case "/gtk":
+      case "/gtk/pendidik":
         return store.dataGuru?.length || null;
       case "/mutasi/masuk":
         return store.dataMutasiMasuk?.length || null;
@@ -462,6 +473,9 @@ function SidebarContent({
         {NAV_SECTIONS.filter((section) => {
           if (user?.role === "guru") {
             return section.label === "LAYANAN";
+          }
+          if (user?.role === "orangtua") {
+            return false;
           }
           return true;
         }).map((section) => {

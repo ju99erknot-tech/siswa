@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Images, Printer, Info, GraduationCap, Users, Grid3X3, Search, Layout, CheckCircle2, ClipboardList, History, Zap, Leaf, Sparkles } from "lucide-react";
@@ -49,13 +50,13 @@ export default function AlbumLulusan() {
     const listToPrint = filteredSiswa;
     
     if (listToPrint.length === 0) {
-      alert("Tidak ada data untuk dicetak!");
+      toast.warning("Tidak ada data untuk dicetak.");
       return;
     }
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked! Please allow popups for this site.');
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

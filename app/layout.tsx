@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Providers from '@/components/providers/Providers'
+import { SCHOOL } from '@/lib/school.config'
 import './globals.css'
 
-const schoolName = process.env.NEXT_PUBLIC_SCHOOL_NAME || 'SDN 02 CIBADAK'
+const schoolName = SCHOOL.nama
 
 export const metadata: Metadata = {
   title: `Portal Kesiswaan — ${schoolName}`,

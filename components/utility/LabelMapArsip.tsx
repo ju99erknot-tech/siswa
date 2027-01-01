@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { FolderOpen, Printer, Info, Layers, Grid3X3 } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -36,7 +37,7 @@ export default function LabelMapArsip() {
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
-      alert("Popup blocked! Please allow popups for this site.");
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
       return;
     }
 

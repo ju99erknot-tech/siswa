@@ -14,22 +14,10 @@ export function DynamicIsland() {
   useEffect(() => {
     if (voiceActive) {
       setStatus('voice')
-      setContent({ label: 'J.A.R.V.I.S Listening', desc: 'Sebutkan perintah...', icon: Mic })
+      setContent({ label: 'Perintah Suara Aktif', desc: 'Sebutkan perintah...', icon: Mic })
     } else {
       setStatus('idle')
     }
-  }, [voiceActive])
-
-  // Trigger demo sync after mount (only if not in voice mode)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!voiceActive) {
-        setStatus('sync')
-        setContent({ label: 'Database Sinkron', desc: 'Siswa updated', icon: CheckCircle2 })
-        setTimeout(() => setStatus(prev => prev === 'sync' ? 'idle' : prev), 3000)
-      }
-    }, 10000)
-    return () => clearTimeout(timer)
   }, [voiceActive])
 
   const isExpanded = status !== 'idle'

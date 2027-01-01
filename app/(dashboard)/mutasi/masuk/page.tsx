@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useState } from 'react'
+import { confirmDialog } from '@/components/shared/ConfirmDialog'
 import { UserPlus, Plus, Loader2, Trash2, ArrowDownLeft } from 'lucide-react'
 import { useMutasi } from '@/hooks/useMutasi'
 import { formatTanggal } from '@/lib/utils'
@@ -137,7 +138,14 @@ export default function MutasiMasukPage() {
                 <ATCell mono className="text-white/30 text-xs">{m.no_surat || '—'}</ATCell>
                 <ATCell className="text-white/35 text-xs max-w-[120px] truncate">{m.alasan || '—'}</ATCell>
                 <ATCell>
-                  <button onClick={() => { if (confirm(`Hapus data "${m.nama}"?`)) deleteMutasiMasuk(m.id) }}
+                  <button onClick={async () => {
+                    const ok = await confirmDialog({
+                      title: `Hapus mutasi "${m.nama}"?`,
+                      description: 'Data mutasi masuk ini akan dihapus permanen.',
+                      confirmLabel: 'Hapus',
+                    })
+                    if (ok) deleteMutasiMasuk(m.id)
+                  }}
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-rose-400/50 hover:text-rose-400 hover:bg-rose-500/10 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

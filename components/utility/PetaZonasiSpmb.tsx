@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { Compass, Printer, Search, MapPin, School, Route, Info, AlertCircle, CheckCircle2 } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -149,7 +150,10 @@ export default function PetaZonasiSpmb() {
     if (!result) return;
 
     const printWindow = window.open("", "_blank");
-    if (!printWindow) return alert("Pop-up diblokir! Izinkan pop-up untuk mencetak.");
+    if (!printWindow) {
+      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
+      return;
+    }
 
     const logoUrl = pengaturan?.logo_url || "/logo_sekolah.png";
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
@@ -157,7 +161,7 @@ export default function PetaZonasiSpmb() {
     )}`;
 
     // Static Map using Google Maps Static API (Hybrid style like the app)
-    const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?size=800x400&maptype=hybrid&path=color:0xdc2626|weight:5|${result.siswa.lintang},${result.siswa.bujur}|${result.targetLat},${result.targetLng}&markers=color:red|label:S|${result.siswa.lintang},${result.siswa.bujur}&markers=color:green|label:T|${result.targetLat},${result.targetLng}&key=YOUR_API_KEY_OR_REMOVE_IF_UNNECESSARY`;
+    const staticMapUrl = "";
 
     // If no API key, we use a simpler fallback or just the coordinates text. 
     // For now, let's use a standard template.
@@ -377,12 +381,19 @@ export default function PetaZonasiSpmb() {
   };
 
   const handleProses = () => {
-    if (!selectedSiswa) return alert("Pilih Kandidat Siswa terlebih dahulu!");
+    if (!selectedSiswa) {
+      toast.warning("Pilih Kandidat Siswa terlebih dahulu.");
+      return;
+    }
     if (!selectedSiswa.lintang || !selectedSiswa.bujur) {
-      return alert("Data titik koordinat Lintang/Bujur rumah siswa belum diset di Buku Induk Dapodik!");
+      toast.warning("Titik koordinat rumah siswa belum diset di Buku Induk Dapodik.");
+      return;
     }
 
-    if (!selectedTargetId) return alert("Pilih Sekolah Tujuan terlebih dahulu!");
+    if (!selectedTargetId) {
+      toast.warning("Pilih Sekolah Tujuan terlebih dahulu.");
+      return;
+    }
 
     const sLat = selectedSiswa.lintang!;
     const sBujur = selectedSiswa.bujur!;
@@ -401,7 +412,8 @@ export default function PetaZonasiSpmb() {
         targetName = customTarget.name || "Sekolah Tujuan";
         if (isNaN(targetLat) || isNaN(targetLng)) {
           setIsAnalyzing(false);
-          return alert("Format koordinat custom tidak valid!");
+          toast.error("Format koordinat kustom tidak valid.");
+          return;
         }
       } else {
         const target = SMP_PRESETS.find((t) => t.id === selectedTargetId);

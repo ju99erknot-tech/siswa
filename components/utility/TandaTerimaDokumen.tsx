@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { FileCheck2, Printer, Info, CheckSquare, Search, Users, ClipboardList } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -79,7 +80,10 @@ export default function TandaTerimaDokumen() {
   };
 
   const handlePrintDaftarHadir = () => {
-    if (logKelas.size === 0) return alert("Silakan pilih kelas terlebih dahulu!");
+    if (logKelas.size === 0) {
+      toast.warning("Silakan pilih kelas terlebih dahulu.");
+      return;
+    }
     const siswa = dataSiswa
       .filter(s => logKelas.has(s.kelas || ""))
       .sort((a, b) => {
@@ -88,7 +92,10 @@ export default function TandaTerimaDokumen() {
         if (kelasA !== kelasB) return kelasA.localeCompare(kelasB);
         return a.nama.localeCompare(b.nama);
       });
-    if (siswa.length === 0) return alert("Siswa tidak ditemukan untuk kelas tersebut!");
+    if (siswa.length === 0) {
+      toast.warning("Siswa tidak ditemukan untuk kelas tersebut.");
+      return;
+    }
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
@@ -158,7 +165,10 @@ export default function TandaTerimaDokumen() {
 
   const handlePrintPersonal = (namaOverride?: string) => {
     const namaSiswa = namaOverride || diterimaDari;
-    if (!namaSiswa) return alert("Pilih siswa terlebih dahulu!");
+    if (!namaSiswa) {
+      toast.warning("Pilih siswa terlebih dahulu.");
+      return;
+    }
     
     const parsedDokumen = dokumenList.split("\n").filter((p) => p.trim());
     const printWindow = window.open('', '_blank');

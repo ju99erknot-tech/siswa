@@ -217,7 +217,7 @@ export const useAppStore = create<AppState>()((set) => ({
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   setSidebarOpen: (v) => set({ sidebarOpen: v }),
 
-  sidebarCollapsed: typeof window !== 'undefined' ? localStorage.getItem('sidebar_collapsed') === 'true' : false,
+  sidebarCollapsed: false,
   toggleSidebarCollapsed: () => set((s) => {
     const next = !s.sidebarCollapsed;
     try { localStorage.setItem('sidebar_collapsed', String(next)); } catch {}
