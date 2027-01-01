@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { confirmDialog } from '@/components/shared/ConfirmDialog'
+import { SubNavTabs } from '@/components/shared/SubNavTabs'
 import { UserPlus, Plus, Loader2, Trash2, ArrowDownLeft } from 'lucide-react'
 import { useMutasi } from '@/hooks/useMutasi'
 import { formatTanggal } from '@/lib/utils'
@@ -91,6 +92,12 @@ export default function MutasiMasukPage() {
             </button>
           </div>
         }
+      />
+      <SubNavTabs
+        tabs={[
+          { label: 'Mutasi Masuk', href: '/mutasi/masuk' },
+          { label: 'Mutasi Keluar', href: '/mutasi/keluar' },
+        ]}
       />
       <StatCards items={[
         { label: 'Total Masuk', value: filtered.length, color: '#34d399' },

@@ -79,6 +79,7 @@ const BC_LABELS: Record<string, string> = {
   radar: "Radar Anomali Data",
   facegrid: "Face Grid",
   insight: "Insight Kelas",
+  "kenaikan-kelas": "Kenaikan Kelas",
 };
 
 export function Header({ user }: { user: AppUser }) {

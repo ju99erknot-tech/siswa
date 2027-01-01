@@ -60,6 +60,7 @@ import {
   ShieldAlert,
   Table2,
   Briefcase,
+  ArrowUpCircle,
 } from "lucide-react";
 import { useAppStore } from "@/store/app.store";
 import { cn } from "@/lib/utils";
@@ -159,6 +160,7 @@ const NAV_SECTIONS: NavSection[] = [
           { label: "Prestasi", href: "/prestasi", icon: Trophy },
           { label: "WhatsApp Blast", href: "/whatsapp", icon: MessageSquare },
           { label: "Kelulusan", href: "/kelulusan", icon: GraduationCap },
+          { label: "Kenaikan Kelas", href: "/kenaikan-kelas", icon: ArrowUpCircle },
           { label: "Verifikasi SPMB", href: "/spmb", icon: ClipboardCheck },
         ],
       },
