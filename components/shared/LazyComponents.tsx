@@ -70,14 +70,6 @@ export const LazyCommandPalette = dynamic(
   }
 )
 
-// VoiceCommandEngine — 13KB component
-export const LazyVoiceCommandEngine = dynamic(
-  () => import('@/components/shared/VoiceCommandEngine').then(m => ({ default: m.VoiceCommandEngine })),
-  {
-    ssr: false,
-  }
-)
-
 // AIChat — 15KB component
 export const LazyAIChat = dynamic(
   () => import('@/components/shared/AIChat').then(m => ({ default: m.AIChat })),

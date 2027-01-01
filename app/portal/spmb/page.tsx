@@ -460,6 +460,8 @@ export default function PortalSpmb() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           siswa_id: dataSiswa.id,
+          nisn: dataSiswa.nisn,
+          tanggal_lahir: dataSiswa.tanggal_lahir,
           jalur_pendaftaran: jalur,
           lintang,
           bujur,

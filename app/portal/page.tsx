@@ -35,7 +35,6 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { DynamicIsland } from "@/components/shared/DynamicIsland";
 import VirtualPass from "@/components/siswa/VirtualPass";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { getGreeting, getFotoPublic } from "@/lib/utils";
@@ -110,114 +109,33 @@ export default function PortalOrangTua() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const supabase = createClient();
-
-        // Cek login via localStorage (untuk Orang Tua)
-        const portalSiswaId = localStorage.getItem("portal_siswa_id");
-        const portalRole = localStorage.getItem("portal_role");
-
-        let targetId = portalSiswaId;
-
-        // Jika tidak ada di localStorage, cek auth session
-        if (!targetId || portalRole !== "orangtua") {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser();
-          if (!user) {
-            router.push("/login");
-            return;
-          }
-          // Admin/guru tidak diperbolehkan mengakses portal orang tua
-          const role = (user.user_metadata?.role as string) || "";
-          if (role === "admin" || role === "guru") {
-            router.push("/");
-            return;
-          }
-          // Tidak ada sesi orangtua yang valid
+        const res = await fetch("/api/portal/me", { cache: "no-store" });
+        if (res.status === 401) {
           router.push("/login");
           return;
         }
-
-        if (!targetId) {
-          setLoading(false);
-          return;
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json?.siswa) {
+          throw new Error(json?.error || "Gagal memuat data portal");
         }
 
-        // Fetch Siswa first to get nisn/nama for related queries
-        const siswaRes = await supabase
-          .from("siswa")
-          .select("*")
-          .eq("id", targetId)
-          .single();
-        if (siswaRes.error) throw siswaRes.error;
-        const siswaData = siswaRes.data;
-        setSiswa(siswaData);
-
-        // Fetch related data using actual siswa nisn/nama
-        const [prestasiRes, mMasukRes, mKeluarRes, absensiRes, settingsRes] =
-          await Promise.all([
-            supabase
-              .from("prestasi")
-              .select("*")
-              .or(`nisn.eq.${siswaData.nisn},nama.eq.${siswaData.nama}`)
-              .order("created_at", { ascending: false })
-              .limit(10),
-            supabase
-              .from("mutasi_masuk")
-              .select("*")
-              .eq("nisn", siswaData.nisn)
-              .maybeSingle(),
-            supabase
-              .from("mutasi_keluar")
-              .select("*")
-              .eq("nisn", siswaData.nisn)
-              .maybeSingle(),
-            supabase
-              .from("absensi")
-              .select("status,tanggal")
-              .eq("siswa_id", targetId)
-              .order("tanggal", { ascending: false })
-              .limit(120),
-            supabase
-              .from("pengaturan")
-              .select("*")
-              .maybeSingle(),
-          ]);
-
-        if (settingsRes.data) {
-          setPengaturan(settingsRes.data);
+        setSiswa(json.siswa);
+        if (json.pengaturan) {
+          setPengaturan(json.pengaturan);
         }
+        setTodayStatus(json.todayStatus || null);
+        setPrestasi(json.prestasi || []);
+        setMutasi(json.mutasi || null);
 
-        // Fetch status kehadiran hari ini
-        const today = new Date().toISOString().split("T")[0];
-        const todayAbsensiRes = await supabase
-          .from("absensi")
-          .select("status")
-          .eq("siswa_id", targetId)
-          .eq("tanggal", today)
-          .single();
-        setTodayStatus(todayAbsensiRes.data?.status || null);
-
-        setPrestasi(prestasiRes.data || []);
-        setMutasi(mMasukRes.data || mKeluarRes.data || null);
-
-        // Calendar records
-        if (absensiRes.data) {
-          setAbsensiRecords(
-            absensiRes.data as { tanggal: string; status: string }[],
-          );
-        }
-        // Calculate absensi stats
-        if (absensiRes.data) {
-          const abs = absensiRes.data as { status: string }[];
-          setAbsensi({
-            hadir: abs.filter((a) => a.status === "H").length,
-            sakit: abs.filter((a) => a.status === "S").length,
-            izin: abs.filter((a) => a.status === "I").length,
-            alpha: abs.filter((a) => a.status === "A").length,
-            total: abs.length,
-          });
-        }
+        const abs = (json.absensi || []) as { tanggal: string; status: string }[];
+        setAbsensiRecords(abs);
+        setAbsensi({
+          hadir: abs.filter((a) => a.status === "H").length,
+          sakit: abs.filter((a) => a.status === "S").length,
+          izin: abs.filter((a) => a.status === "I").length,
+          alpha: abs.filter((a) => a.status === "A").length,
+          total: abs.length,
+        });
       } catch (err) {
         console.error(err);
         toast.error("Gagal memuat data portal");
@@ -229,10 +147,13 @@ export default function PortalOrangTua() {
   }, [router]);
 
   const handleLogout = async () => {
-    const supabase = createClient();
+    await fetch("/api/portal/logout", { method: "POST" }).catch(() => {});
     localStorage.removeItem("portal_siswa_id");
     localStorage.removeItem("portal_role");
-    await supabase.auth.signOut();
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch { /* ignore */ }
     router.push("/login");
   };
 
@@ -282,7 +203,6 @@ export default function PortalOrangTua() {
 
   return (
     <div className="relative min-h-screen bg-[#050811] text-white font-sans selection:bg-violet-500/30 selection:text-violet-200 overflow-y-auto">
-      <DynamicIsland />
 
       {/* ── Top Header ─────────────────────────────────── */}
       <header

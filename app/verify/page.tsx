@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { createClient } from '@/lib/supabase/client'
+import { SCHOOL } from '@/lib/school.config'
 import {
   QrCode,
   Search,
@@ -18,66 +18,26 @@ import {
 import { formatTanggal, getFotoPublic } from '@/lib/utils'
 import type { Siswa } from '@/types'
 
-const SCHOOL_NAME = process.env.NEXT_PUBLIC_SCHOOL_NAME || 'SDN 02 CIBADAK'
+const SCHOOL_NAME = SCHOOL.nama
 
 export default function VerifyPage() {
-  const supabase = createClient()
   const [nisn, setNisn] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<Siswa | null>(null)
   const [notFound, setNotFound] = useState(false)
 
-  useEffect(() => {
-    async function autoVerify() {
-      if (typeof window !== 'undefined') {
-        const urlParams = new URLSearchParams(window.location.search);
-        const queryNisn = urlParams.get('nisn');
-        if (queryNisn) {
-          const cleanNisn = queryNisn.replace(/\D/g, '');
-          setNisn(cleanNisn);
-          setLoading(true);
-          setNotFound(false);
-          setResult(null);
-
-          try {
-            const { data, error } = await supabase
-              .from('siswa')
-              .select('nama, nisn, jk, kelas, tempat_lahir, tanggal_lahir, foto_url')
-              .eq('nisn', cleanNisn.trim())
-              .single();
-
-            if (data && !error) {
-              setResult(data as Siswa);
-            } else {
-              setNotFound(true);
-            }
-          } catch {
-            setNotFound(true);
-          } finally {
-            setLoading(false);
-          }
-        }
-      }
-    }
-    autoVerify();
-  }, []);
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!nisn.trim()) return
+  const lookupNisn = async (targetNisn: string) => {
+    const clean = targetNisn.replace(/\D/g, '').trim()
+    if (!clean) return
     setLoading(true)
     setNotFound(false)
     setResult(null)
 
     try {
-      const { data } = await supabase
-        .from('siswa')
-        .select('nama, nisn, jk, kelas, tempat_lahir, tanggal_lahir, foto_url')
-        .eq('nisn', nisn.trim())
-        .single()
-
-      if (data) {
-        setResult(data as Siswa)
+      const res = await fetch(`/api/verify?nisn=${encodeURIComponent(clean)}`)
+      const json = await res.json().catch(() => ({}))
+      if (res.ok && json?.siswa) {
+        setResult(json.siswa as Siswa)
       } else {
         setNotFound(true)
       }
@@ -86,6 +46,23 @@ export default function VerifyPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search)
+      const queryNisn = urlParams.get('nisn')
+      if (queryNisn) {
+        const cleanNisn = queryNisn.replace(/\D/g, '')
+        setNisn(cleanNisn)
+        lookupNisn(cleanNisn)
+      }
+    }
+  }, [])
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await lookupNisn(nisn)
   }
 
   return (

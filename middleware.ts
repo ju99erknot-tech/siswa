@@ -35,6 +35,7 @@ export async function middleware(request: NextRequest) {
     "/verify",
     "/portal",
     "/auth/callback",
+    "/api/verify",
     "/api/portal",
     "/api/spmb",
     "/api/kelulusan",

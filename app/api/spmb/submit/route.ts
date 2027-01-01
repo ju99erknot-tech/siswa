@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getPortalSession } from "@/lib/portal-auth";
 
 const getSupabaseAdmin = () => createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,14 +34,23 @@ export async function POST(req: Request) {
       );
     }
 
-    // Jika payload menyertakan nisn/tanggal_lahir, verifikasi kepemilikan terhadap siswa_id
-    if (nisn || tanggal_lahir) {
+    // Wajib verifikasi kepemilikan: signed portal session cookie ATAU pasangan nisn + tanggal_lahir yang cocok
+    const session = await getPortalSession();
+    const sessionMatches = session && session.siswaId === siswa_id;
+
+    if (!sessionMatches) {
+      if (!nisn || !tanggal_lahir) {
+        return NextResponse.json(
+          { error: "Verifikasi NISN dan Tanggal Lahir wajib untuk menyimpan SPMB." },
+          { status: 401 },
+        );
+      }
       const { data: verifiedSiswa } = await supabaseAdmin
         .from("siswa")
         .select("id")
         .eq("id", siswa_id)
-        .eq("nisn", nisn ?? "")
-        .eq("tanggal_lahir", tanggal_lahir ?? "")
+        .eq("nisn", nisn)
+        .eq("tanggal_lahir", tanggal_lahir)
         .single();
       if (!verifiedSiswa) {
         return NextResponse.json(
