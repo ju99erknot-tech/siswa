@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { motion } from "framer-motion";
 import { FileImage, Printer, Layers, Palette } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -33,12 +34,6 @@ export default function CoverGenerator() {
 
   const handlePrint = () => {
     if (!coverData.judul.trim()) return;
-    
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
-      return;
-    }
 
     const themeColors = {
       emerald: { main: '#10b981' },
@@ -49,229 +44,70 @@ export default function CoverGenerator() {
 
     const parsePenyusun = (penyusunRaw: string) => {
       if (!penyusunRaw.trim()) return '';
-      
       const names = penyusunRaw.split('\n').filter(n => n.trim() !== '');
-      
       if (names.length > 1) {
-        return `<ol class="list-nama">` + names.map(n => `<li>${n}</li>`).join('') + `</ol>`;
-      } else {
-        return `<div class="single-nama">${names[0]}</div>`;
+        return `<ol class="list-nama">` + names.map(n => `<li>${escapeHtml(n)}</li>`).join('') + `</ol>`;
       }
+      return `<div class="single-nama">${escapeHtml(names[0])}</div>`;
     };
 
     const sectionPenyusun = coverData.penyusun.trim() ? `
       <div class="author-section">
-        ${coverData.labelPenyusun ? `<div class="label-oleh">${coverData.labelPenyusun}</div>` : ''}
+        ${coverData.labelPenyusun ? `<div class="label-oleh">${escapeHtml(coverData.labelPenyusun)}</div>` : ''}
         ${parsePenyusun(coverData.penyusun)}
       </div>
     ` : '<div style="flex: 1;"></div>';
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Cover - ${coverData.judul}</title>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
-          @page { size: A4 portrait; margin: 0; }
-          body { 
-            font-family: 'Montserrat', Arial, sans-serif; 
-            margin: 0;
-            padding: 0;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          
-          .wrapper {
-            width: 210mm;
-            height: 297mm;
-            background: white;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20mm;
-            box-sizing: border-box;
-          }
-          
-          .line-accent {
-            position: absolute;
-            top: 0;
-            left: 15mm;
-            width: 1.5mm;
-            height: 100%;
-            background: ${selectedColor.main};
-            opacity: 0.1;
-          }
-          
-          .circle-accent {
-            position: absolute;
-            top: -50mm;
-            right: -50mm;
-            width: 150mm;
-            height: 150mm;
-            border-radius: 50%;
-            border: 15mm solid ${selectedColor.main};
-            opacity: 0.03;
-          }
-          
-          .watermark {
-            position: absolute;
-            bottom: -20mm;
-            left: -20mm;
-            width: 110mm;
-            opacity: 0.04;
-            transform: rotate(15deg);
-            z-index: 0;
-          }
-          
-          .header {
-            text-align: center;
-            margin-top: 15mm;
-            z-index: 10;
-            width: 100%;
-          }
-          
-          .title {
-            font-size: 32pt;
-            font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 5mm;
-            color: black;
-            text-transform: uppercase;
-          }
-          
-          .subtitle {
-            font-size: 16pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: ${selectedColor.main};
-            letter-spacing: 1px;
-          }
-          
-          .logo-container {
-            margin: 30mm 0;
-            z-index: 10;
-          }
-          
-          .logo-container img {
-            width: 55mm;
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
-          }
-          
-          .author-section {
-            text-align: center;
-            flex: 1;
-            z-index: 10;
-            width: 100%;
-          }
-          
-          .label-oleh {
-            font-size: 11pt;
-            font-weight: 600;
-            color: #94a3b8;
-            margin-bottom: 4mm;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-          }
-          
-          .single-nama {
-            font-size: 18pt;
-            font-weight: 800;
-            color: #000;
-          }
-          
-          .list-nama {
-            display: inline-block;
-            text-align: left;
-            font-size: 14pt;
-            font-weight: 700;
-            line-height: 1.8;
-          }
-          
-          .list-nama li {
-            margin-bottom: 2mm;
-          }
-          
-          .footer {
-            text-align: center;
-            margin-bottom: 10mm;
-            z-index: 10;
-            width: 100%;
-          }
-          
-          .school-name {
-            font-size: 20pt;
-            font-weight: 900;
-            margin-bottom: 2mm;
-            color: #000;
-          }
-          
-          .school-address {
-            font-size: 10pt;
-            color: #64748b;
-            font-weight: 600;
-            margin-bottom: 8mm;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          }
-          
-          .tp-badge {
-            border: 2px solid ${selectedColor.main};
-            color: ${selectedColor.main};
-            padding: 3mm 12mm;
-            border-radius: 10px;
-            font-weight: 900;
-            font-size: 14pt;
-            display: inline-block;
-          }
-          
-          .btn-print { 
-            position: fixed; 
-            top: 20px; 
-            right: 20px; 
-            padding: 15px 30px; 
-            background: #000; 
-            color: #fff; 
-            border: none; 
-            border-radius: 50px; 
-            font-weight: bold; 
-            cursor: pointer; 
-            z-index: 999; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
-          }
-          
-          @media print { .no-print { display: none !important; } }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
+    openPrintWindow({
+      title: `Cover - ${coverData.judul}`,
+      autoPrint: false,
+      styles: `
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        @page { size: A4 portrait; margin: 0; }
+        body { font-family: 'Montserrat', Arial, sans-serif; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .wrapper { width: 210mm; height: 297mm; background: white; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 20mm; box-sizing: border-box; }
+        .line-accent { position: absolute; top: 0; left: 15mm; width: 1.5mm; height: 100%; background: ${selectedColor.main}; opacity: 0.1; }
+        .circle-accent { position: absolute; top: -50mm; right: -50mm; width: 150mm; height: 150mm; border-radius: 50%; border: 15mm solid ${selectedColor.main}; opacity: 0.03; }
+        .watermark { position: absolute; bottom: -20mm; left: -20mm; width: 110mm; opacity: 0.04; transform: rotate(15deg); z-index: 0; }
+        .header { text-align: center; margin-top: 15mm; z-index: 10; width: 100%; }
+        .title { font-size: 32pt; font-weight: 900; line-height: 1.1; margin-bottom: 5mm; color: black; text-transform: uppercase; }
+        .subtitle { font-size: 16pt; font-weight: bold; text-transform: uppercase; color: ${selectedColor.main}; letter-spacing: 1px; }
+        .logo-container { margin: 30mm 0; z-index: 10; }
+        .logo-container img { width: 55mm; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        .author-section { text-align: center; flex: 1; z-index: 10; width: 100%; }
+        .label-oleh { font-size: 11pt; font-weight: 600; color: #94a3b8; margin-bottom: 4mm; text-transform: uppercase; letter-spacing: 2px; }
+        .single-nama { font-size: 18pt; font-weight: 800; color: #000; }
+        .list-nama { display: inline-block; text-align: left; font-size: 14pt; font-weight: 700; line-height: 1.8; }
+        .list-nama li { margin-bottom: 2mm; }
+        .footer { text-align: center; margin-bottom: 10mm; z-index: 10; width: 100%; }
+        .school-name { font-size: 20pt; font-weight: 900; margin-bottom: 2mm; color: #000; }
+        .school-address { font-size: 10pt; color: #64748b; font-weight: 600; margin-bottom: 8mm; text-transform: uppercase; letter-spacing: 1px; }
+        .tp-badge { border: 2px solid ${selectedColor.main}; color: ${selectedColor.main}; padding: 3mm 12mm; border-radius: 10px; font-weight: 900; font-size: 14pt; display: inline-block; }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 15px 30px; background: #000; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        @media print { .no-print { display: none !important; } }
+      `,
+      bodyHtml: `
+        <button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button>
         <div class="wrapper">
           <div class="line-accent"></div>
           <div class="circle-accent"></div>
-          <img src="${school.logoUrl}" class="watermark" />
-
+          <img src="${escapeHtml(school.logoUrl)}" class="watermark" />
           <div class="header">
-            <div class="title">${coverData.judul}</div>
-            <div class="subtitle">${coverData.subJudul}</div>
+            <div class="title">${escapeHtml(coverData.judul)}</div>
+            <div class="subtitle">${escapeHtml(coverData.subJudul)}</div>
           </div>
-
           <div class="logo-container">
-            <img src="${school.logoUrl}" />
+            <img src="${escapeHtml(school.logoUrl)}" />
           </div>
-
           ${sectionPenyusun}
-
           <div class="footer">
-            <div class="school-name">${school.namaSekolah}</div>
-            <div class="school-address">${school.kotaSekolah} - ${school.alamatSekolah.split(',').slice(-2).join(', ').trim()}</div>
-            <div class="tp-badge">${coverData.labelTahun} ${coverData.tahun}</div>
+            <div class="school-name">${escapeHtml(school.namaSekolah)}</div>
+            <div class="school-address">${escapeHtml(school.kotaSekolah)} - ${escapeHtml(school.alamatSekolah.split(',').slice(-2).join(', ').trim())}</div>
+            <div class="tp-badge">${escapeHtml(coverData.labelTahun)} ${escapeHtml(coverData.tahun)}</div>
           </div>
         </div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+      `,
+    });
   };
 
   return (

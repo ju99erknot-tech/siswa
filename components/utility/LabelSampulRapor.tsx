@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { motion } from "framer-motion";
 import {
   BookMarked,
@@ -55,96 +56,41 @@ export default function LabelSampulRapor() {
       return;
     }
 
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      toast.error("Pop-up diblokir oleh browser. Izinkan pop-up untuk mencetak.");
-      return;
-    }
-
     const labelsHTML = listToPrint
       .map(
         (s) => `
       <div class="label-box">
-        <img src="${LOGO_SEKOLAH_URL}" class="watermark-bg" />
+        <img src="${escapeHtml(LOGO_SEKOLAH_URL)}" class="watermark-bg" />
         <div class="content-wrapper">
-          <div class="school-name">${config.namaSekolah}</div>
+          <div class="school-name">${escapeHtml(config.namaSekolah)}</div>
           <div class="label-title">PESERTA DIDIK</div>
-          <div class="student-name">${s.nama || "-"}</div>
-          <div class="student-ids">NIS / NISN: ${s.nis || "-"} / ${s.nisn || "-"}</div>
+          <div class="student-name">${escapeHtml(s.nama || "-")}</div>
+          <div class="student-ids">NIS / NISN: ${escapeHtml(s.nis || "-")} / ${escapeHtml(s.nisn || "-")}</div>
         </div>
       </div>
     `,
       )
       .join("");
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Cetak Label Sampul Rapor</title>
-        <style>
-          @page { size: A4 portrait; margin: 8mm; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; }
-          .container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10mm 5mm;
-            padding: 5mm;
-            justify-items: center;
-          }
-
-          .label-box {
-            width: 90mm; height: 43mm;
-            border: 1px dashed #bbb; display: flex;
-            justify-content: center; align-items: center; text-align: center;
-            page-break-inside: avoid; position: relative; overflow: hidden;
-            background: #fff; box-sizing: border-box;
-          }
-
-          .watermark-bg {
-            position: absolute;
-            right: -12mm; bottom: -12mm;
-            width: 65mm; opacity: 0.12;
-            transform: rotate(-15deg);
-            filter: grayscale(100%);
-            z-index: 0;
-          }
-
-          .content-wrapper { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; height: 100%; justify-content: center; }
-          .school-name { font-size: 9pt; font-weight: bold; color: #444; margin: 0; padding: 0; }
-          .label-title { font-size: 9pt; letter-spacing: 2px; font-weight: bold; margin: 0.5mm 0 0 0; padding: 0; }
-
-          .student-name {
-            font-size: 14pt; font-weight: 900; text-transform: uppercase;
-            border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000;
-            padding: 1mm 4mm; margin: 1.5mm auto; width: 90%;
-            max-height: 14mm; overflow: hidden;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-            word-break: break-word; line-height: 1.2;
-          }
-          .student-ids { font-size: 10pt; font-weight: bold; margin: 0.5mm 0 0 0; padding: 0; }
-
-          @media print {
-            .no-print { display: none; }
-            .label-box { border: 1px dashed #ccc; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          }
-
-          .btn-print {
-            position: fixed; top: 20px; right: 20px;
-            padding: 12px 24px; background: #e11d48; color: #fff;
-            border: none; border-radius: 50px; font-weight: bold;
-            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            z-index: 999;
-          }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
-        <div class="container">${labelsHTML}</div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+    openPrintWindow({
+      title: "Cetak Label Sampul Rapor",
+      autoPrint: false,
+      styles: `
+        @page { size: A4 portrait; margin: 8mm; }
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm 5mm; padding: 5mm; justify-items: center; }
+        .label-box { width: 90mm; height: 43mm; border: 1px dashed #bbb; display: flex; justify-content: center; align-items: center; text-align: center; page-break-inside: avoid; position: relative; overflow: hidden; background: #fff; box-sizing: border-box; }
+        .watermark-bg { position: absolute; right: -12mm; bottom: -12mm; width: 65mm; opacity: 0.12; transform: rotate(-15deg); filter: grayscale(100%); z-index: 0; }
+        .content-wrapper { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; height: 100%; justify-content: center; }
+        .school-name { font-size: 9pt; font-weight: bold; color: #444; margin: 0; padding: 0; }
+        .label-title { font-size: 9pt; letter-spacing: 2px; font-weight: bold; margin: 0.5mm 0 0 0; padding: 0; }
+        .student-name { font-size: 14pt; font-weight: 900; text-transform: uppercase; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; padding: 1mm 4mm; margin: 1.5mm auto; width: 90%; max-height: 14mm; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; line-height: 1.2; }
+        .student-ids { font-size: 10pt; font-weight: bold; margin: 0.5mm 0 0 0; padding: 0; }
+        @media print { .no-print { display: none; } .label-box { border: 1px dashed #ccc; } * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #e11d48; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 999; }
+      `,
+      bodyHtml: `<button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button><div class="container">${labelsHTML}</div>`,
+    });
   };
 
   const handleSinglePrint = (siswa: any) => {

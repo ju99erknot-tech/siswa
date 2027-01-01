@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { motion } from "framer-motion";
 import { FileCheck2, Printer, Info, CheckSquare, Search, Users, ClipboardList } from "lucide-react";
 import UtilityHeader from "./UtilityHeader";
@@ -97,48 +98,43 @@ export default function TandaTerimaDokumen() {
       return;
     }
 
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-
     const rowsHtml = siswa.map((s, idx) => `
       <tr>
         <td style="text-align:center;">${idx + 1}</td>
-        <td style="text-transform:uppercase; font-weight:bold;">${s.nama}</td>
-        <td style="text-align:center;">${s.nisn || "-"}</td>
+        <td style="text-transform:uppercase; font-weight:bold;">${escapeHtml(s.nama)}</td>
+        <td style="text-align:center;">${escapeHtml(s.nisn || "-")}</td>
         <td></td>
         <td class="sign-cell">${idx % 2 === 0 ? (idx + 1) + '. ...........' : ''}</td>
         <td class="sign-cell">${idx % 2 !== 0 ? (idx + 1) + '. ...........' : ''}</td>
       </tr>
     `).join('');
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Daftar Kendali - ${Array.from(logKelas).join(', ')}</title>
-        <style>
-          @page { size: A4 portrait; margin: 15mm 10mm 15mm 15mm; }
-          body { font-family: Arial, sans-serif; font-size: 11pt; padding: 0; margin: 0; color: #000; }
-          .kop-gambar { width: 100%; text-align: center; margin-bottom: 20px; }
-          .kop-gambar img { width: 100%; max-height: 120px; object-fit: contain; }
-          h2 { text-align:center; margin: 0; font-size: 14pt; text-transform: uppercase; text-decoration: underline; }
-          .info-sub { text-align:center; font-weight:bold; margin-bottom: 20px; margin-top: 5px; }
-          table { width: 100%; border-collapse: collapse; table-layout: fixed; page-break-inside: auto; }
-          tr { page-break-inside: avoid; page-break-after: auto; }
-          thead { display: table-header-group; }
-          th, td { border: 1px solid #000; padding: 6px 4px; font-size: 8.5pt; word-wrap: break-word; }
-          th { background: #f2f2f2; text-transform: uppercase; font-weight: bold; }
-          .sign-cell { width: 90px; height: 35px; vertical-align: top; font-size: 7.5pt; }
-          .footer { margin-top: 30px; display: flex; justify-content: flex-end; page-break-inside: avoid; }
-          .ttd { text-align: center; width: 280px; }
-          @media print { .no-print { display: none; } * { -webkit-print-color-adjust: exact !important; } }
-          .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #059669; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; }
-        </style>
-      </head>
-      <body>
-        <button class="btn-print no-print" onclick="window.print()">🖨️ CETAK SEKARANG</button>
-        <div class="kop-gambar"><img src="${KOP_BARU_URL}" /></div>
-        <h2>${logJudul}</h2>
-        <div class="info-sub">KELAS: ${Array.from(logKelas).join(', ')} | TAHUN PELAJARAN: ${logTP}</div>
+    openPrintWindow({
+      title: `Daftar Kendali - ${Array.from(logKelas).join(', ')}`,
+      autoPrint: false,
+      styles: `
+        @page { size: A4 portrait; margin: 15mm 10mm 15mm 15mm; }
+        body { font-family: Arial, sans-serif; font-size: 11pt; padding: 0; margin: 0; color: #000; }
+        .kop-gambar { width: 100%; text-align: center; margin-bottom: 20px; }
+        .kop-gambar img { width: 100%; max-height: 120px; object-fit: contain; }
+        h2 { text-align:center; margin: 0; font-size: 14pt; text-transform: uppercase; text-decoration: underline; }
+        .info-sub { text-align:center; font-weight:bold; margin-bottom: 20px; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; page-break-inside: auto; }
+        tr { page-break-inside: avoid; page-break-after: auto; }
+        thead { display: table-header-group; }
+        th, td { border: 1px solid #000; padding: 6px 4px; font-size: 8.5pt; word-wrap: break-word; }
+        th { background: #f2f2f2; text-transform: uppercase; font-weight: bold; }
+        .sign-cell { width: 90px; height: 35px; vertical-align: top; font-size: 7.5pt; }
+        .footer { margin-top: 30px; display: flex; justify-content: flex-end; page-break-inside: avoid; }
+        .ttd { text-align: center; width: 280px; }
+        @media print { .no-print { display: none; } * { -webkit-print-color-adjust: exact !important; } }
+        .btn-print { position: fixed; top: 20px; right: 20px; padding: 12px 24px; background: #059669; color: #fff; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; }
+      `,
+      bodyHtml: `
+        <button class="btn-print no-print" onclick="window.print()">CETAK SEKARANG</button>
+        <div class="kop-gambar"><img src="${escapeHtml(KOP_BARU_URL)}" /></div>
+        <h2>${escapeHtml(logJudul)}</h2>
+        <div class="info-sub">KELAS: ${escapeHtml(Array.from(logKelas).join(', '))} | TAHUN PELAJARAN: ${escapeHtml(logTP)}</div>
         <table>
           <thead>
             <tr>
@@ -153,14 +149,12 @@ export default function TandaTerimaDokumen() {
         </table>
         <div class="footer">
           <div class="ttd">
-            ${school.kotaSekolah}, ........................ ${new Date().getFullYear()}<br>Wali Kelas ${Array.from(logKelas).join(', ')},<br><br><br><br><br>
-            <b><u>${logGuru}</u></b><br>NIP. ${logNIP}
+            ${escapeHtml(school.kotaSekolah)}, ........................ ${new Date().getFullYear()}<br>Wali Kelas ${escapeHtml(Array.from(logKelas).join(', '))},<br><br><br><br><br>
+            <b><u>${escapeHtml(logGuru)}</u></b><br>NIP. ${escapeHtml(logNIP)}
           </div>
         </div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+      `,
+    });
   };
 
   const handlePrintPersonal = (namaOverride?: string) => {
@@ -169,71 +163,64 @@ export default function TandaTerimaDokumen() {
       toast.warning("Pilih siswa terlebih dahulu.");
       return;
     }
-    
-    const parsedDokumen = dokumenList.split("\n").filter((p) => p.trim());
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
 
-    printWindow.document.write(`
-      <html>
-      <head>
-        <title>Tanda Terima - ${namaSiswa}</title>
-        <style>
-          @page { size: A5 landscape; margin: 10mm; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; color: #000; }
-          .wrapper { padding: 10mm; border: 2px double #333; height: calc(148mm - 20mm); position: relative; box-sizing: border-box; }
-          .header { display: flex; align-items: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
-          .logo { width: 60px; height: 60px; margin-right: 15px; }
-          .header-text { text-align: center; flex: 1; }
-          .header-text h1 { font-size: 16pt; margin: 0; font-weight: 900; }
-          .header-text p { font-size: 10pt; margin: 0; font-weight: bold; }
-          .meta { display: flex; justify-content: space-between; font-size: 9pt; font-weight: bold; margin-bottom: 15px; }
-          .content { font-size: 10pt; line-height: 1.6; }
-          .row { display: flex; margin-bottom: 5px; }
-          .label { width: 120px; font-weight: bold; }
-          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-          th, td { border: 1px solid #000; padding: 5px; font-size: 9pt; }
-          th { background: #f0f0f0; }
-          .footer { display: flex; justify-content: space-around; margin-top: 20px; text-align: center; font-size: 9pt; font-weight: bold; }
-          .ttd-box { width: 150px; }
-          .space { height: 50px; }
-          @media print { .no-print { display: none; } }
-          .btn-print { position: fixed; top: 10px; right: 10px; padding: 8px 16px; background: #059669; color: #fff; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; }
-        </style>
-      </head>
-      <body>
+    const parsedDokumen = dokumenList.split("\n").filter((p) => p.trim());
+    openPrintWindow({
+      title: `Tanda Terima - ${namaSiswa}`,
+      autoPrint: false,
+      styles: `
+        @page { size: A5 landscape; margin: 10mm; }
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #fff; color: #000; }
+        .wrapper { padding: 10mm; border: 2px double #333; height: calc(148mm - 20mm); position: relative; box-sizing: border-box; }
+        .header { display: flex; align-items: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
+        .logo { width: 60px; height: 60px; margin-right: 15px; }
+        .header-text { text-align: center; flex: 1; }
+        .header-text h1 { font-size: 16pt; margin: 0; font-weight: 900; }
+        .header-text p { font-size: 10pt; margin: 0; font-weight: bold; }
+        .meta { display: flex; justify-content: space-between; font-size: 9pt; font-weight: bold; margin-bottom: 15px; }
+        .content { font-size: 10pt; line-height: 1.6; }
+        .row { display: flex; margin-bottom: 5px; }
+        .label { width: 120px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #000; padding: 5px; font-size: 9pt; }
+        th { background: #f0f0f0; }
+        .footer { display: flex; justify-content: space-around; margin-top: 20px; text-align: center; font-size: 9pt; font-weight: bold; }
+        .ttd-box { width: 150px; }
+        .space { height: 50px; }
+        @media print { .no-print { display: none; } }
+        .btn-print { position: fixed; top: 10px; right: 10px; padding: 8px 16px; background: #059669; color: #fff; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; }
+      `,
+      bodyHtml: `
         <button class="btn-print no-print" onclick="window.print()">CETAK</button>
         <div class="wrapper">
           <div class="header">
-            <img src="${LOGO_SEKOLAH_URL}" class="logo" />
+            <img src="${escapeHtml(LOGO_SEKOLAH_URL)}" class="logo" />
             <div class="header-text">
-              <h1>${school.namaSekolah}</h1>
+              <h1>${escapeHtml(school.namaSekolah)}</h1>
               <p>TANDA TERIMA DOKUMEN DIGITAL</p>
             </div>
           </div>
           <div class="meta">
-            <span>Nomor: ${nomorSurat}</span>
-            <span>${school.kotaSekolah}, ${new Date(tanggal).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})}</span>
+            <span>Nomor: ${escapeHtml(nomorSurat)}</span>
+            <span>${escapeHtml(school.kotaSekolah)}, ${escapeHtml(new Date(tanggal).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}))}</span>
           </div>
           <div class="content">
-            <div class="row"><span class="label">Diterima Dari</span><span>: ${namaSiswa.toUpperCase()}</span></div>
-            <div class="row"><span class="label">Keperluan</span><span>: ${keperluan}</span></div>
+            <div class="row"><span class="label">Diterima Dari</span><span>: ${escapeHtml(namaSiswa.toUpperCase())}</span></div>
+            <div class="row"><span class="label">Keperluan</span><span>: ${escapeHtml(keperluan)}</span></div>
             <table>
               <thead><tr><th width="30">NO</th><th>DOKUMEN</th><th width="60">STATUS</th></tr></thead>
               <tbody>
-                ${parsedDokumen.length > 0 ? parsedDokumen.map((d, i) => `<tr><td align="center">${i+1}</td><td>${d.toUpperCase()}</td><td align="center">LENGKAP</td></tr>`).join('') : '<tr><td colspan="3" align="center">TIDAK ADA DOKUMEN</td></tr>'}
+                ${parsedDokumen.length > 0 ? parsedDokumen.map((d, i) => `<tr><td align="center">${i + 1}</td><td>${escapeHtml(d.toUpperCase())}</td><td align="center">LENGKAP</td></tr>`).join('') : '<tr><td colspan="3" align="center">TIDAK ADA DOKUMEN</td></tr>'}
               </tbody>
             </table>
           </div>
           <div class="footer">
             <div class="ttd-box"><p>Penyetor,</p><div class="space"></div><p>( ________________ )</p></div>
-            <div class="ttd-box"><p>Penerima,</p><div class="space"></div><p>( ${penerima.toUpperCase()} )</p></div>
+            <div class="ttd-box"><p>Penerima,</p><div class="space"></div><p>( ${escapeHtml(penerima.toUpperCase())} )</p></div>
           </div>
         </div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+      `,
+    });
   };
 
   const LOGO_SEKOLAH_URL = school.logoUrl;
