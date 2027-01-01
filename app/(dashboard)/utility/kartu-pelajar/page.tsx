@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SubNavTabs } from "@/components/shared/SubNavTabs";
 import { motion } from "framer-motion";
 import { useSiswa } from "@/hooks/useSiswa";
 import {
@@ -59,6 +60,14 @@ export default function KartuPelajarPage() {
 
   return (
     <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 print:m-0 print:p-0 print:max-w-none">
+      <div className="print:hidden">
+        <SubNavTabs
+          tabs={[
+            { label: "Kartu Pelajar", href: "/utility/kartu-pelajar" },
+            { label: "ID Card Panitia", href: "/utility/id-card" },
+          ]}
+        />
+      </div>
       {/* Header - Hidden in Print */}
       <div className="print:hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 card p-6">
         <div className="flex items-center gap-4">

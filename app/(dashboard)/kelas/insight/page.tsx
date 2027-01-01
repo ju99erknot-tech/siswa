@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { SubNavTabs } from '@/components/shared/SubNavTabs'
 import { motion } from 'framer-motion'
 import {
   BarChart3, Users, User, UserX, Camera,
@@ -253,6 +254,14 @@ export default function KelasInsightPage() {
             </div>
           </div>
         }
+      />
+
+      <SubNavTabs
+        tabs={[
+          { label: 'Daftar Rombel', href: '/master-kelas' },
+          { label: 'Statistik', href: '/kelas' },
+          { label: 'Kelengkapan Data', href: '/kelas/insight' },
+        ]}
       />
 
       {/* Global Stats */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { SubNavTabs } from "@/components/shared/SubNavTabs";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -375,6 +376,14 @@ export default function KelasPage() {
             <ChevronDown className="absolute right-2.5 top-2.5 w-3.5 h-3.5 text-white/40 pointer-events-none" />
           </div>
         }
+      />
+
+      <SubNavTabs
+        tabs={[
+          { label: "Daftar Rombel", href: "/master-kelas" },
+          { label: "Statistik", href: "/kelas" },
+          { label: "Kelengkapan Data", href: "/kelas/insight" },
+        ]}
       />
 
       <StatCards

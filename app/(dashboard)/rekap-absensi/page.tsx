@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { SubNavTabs } from "@/components/shared/SubNavTabs";
 import { BarChart3, ChevronDown, Download } from "lucide-react";
 import { useAppStore } from "@/store/app.store";
 import { SCHOOL } from "@/lib/school.config";
@@ -240,6 +241,13 @@ export default function RekapAbsensiPage() {
             </button>
           </div>
         }
+      />
+
+      <SubNavTabs
+        tabs={[
+          { label: "Input Harian", href: "/absensi" },
+          { label: "Rekap Bulanan", href: "/rekap-absensi" },
+        ]}
       />
 
       <StatCards

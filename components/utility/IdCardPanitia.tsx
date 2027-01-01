@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { SubNavTabs } from "@/components/shared/SubNavTabs";
 import { motion } from "framer-motion";
 import {
   Printer,
@@ -212,6 +213,12 @@ export default function IdCardPanitia() {
 
   return (
     <div className="p-6 lg:p-8 space-y-5 max-w-4xl mx-auto pb-10">
+      <SubNavTabs
+        tabs={[
+          { label: "Kartu Pelajar", href: "/utility/kartu-pelajar" },
+          { label: "ID Card Panitia", href: "/utility/id-card" },
+        ]}
+      />
       <UtilityHeader
         icon={IdCard}
         title="ID Card Panitia"
