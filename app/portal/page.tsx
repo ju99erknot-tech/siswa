@@ -38,6 +38,7 @@ import { useRouter } from "next/navigation";
 import VirtualPass from "@/components/siswa/VirtualPass";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { getGreeting, getFotoPublic } from "@/lib/utils";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { SCHOOL, BRAND } from "@/lib/school.config";
 import type { Siswa } from "@/types";
 
@@ -952,13 +953,63 @@ export default function PortalOrangTua() {
                 onClick={() => {
                   const hadirPct = absensi.total > 0 ? Math.round((absensi.hadir / absensi.total) * 100) : 0;
                   const prestasiRows = prestasi.length > 0
-                    ? prestasi.slice(0, 10).map((p, i) => `<tr><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${i+1}</td><td style="padding:8px;border:1px solid #e2e8f0">${p.jenis_lomba||p.nama}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${p.peringkat||"Partisipasi"}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${p.tingkat||"Sekolah"}</td></tr>`).join("")
+                    ? prestasi.slice(0, 10).map((p, i) => `<tr><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${i + 1}</td><td style="padding:8px;border:1px solid #e2e8f0">${escapeHtml(p.jenis_lomba || p.nama)}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${escapeHtml(p.peringkat || "Partisipasi")}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center">${escapeHtml(p.tingkat || "Sekolah")}</td></tr>`).join("")
                     : `<tr><td colspan="4" style="padding:16px;border:1px solid #e2e8f0;text-align:center;color:#94a3b8">Belum ada prestasi tercatat</td></tr>`;
-                  const w = window.open("", "_blank");
-                  if (!w) return;
-                  w.document.write(`<!DOCTYPE html><html><head><title>Rapor Mini - ${siswa.nama}</title><style>body{font-family:'Segoe UI',Tahoma,sans-serif;margin:0;padding:40px;color:#1e293b;line-height:1.6}.header{text-align:center;border-bottom:3px double #334155;padding-bottom:16px;margin-bottom:24px}.header h1{margin:0;font-size:16px;text-transform:uppercase;letter-spacing:2px}.header p{margin:4px 0 0;font-size:12px;color:#64748b}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;font-size:13px}.info-grid div{display:flex}.info-grid .label{width:120px;font-weight:600;color:#475569}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}th{background:#f1f5f9;padding:8px;border:1px solid #e2e8f0;text-align:left;font-weight:600}.section-title{font-size:14px;font-weight:700;margin:20px 0 8px;color:#334155;border-left:4px solid #8b5cf6;padding-left:8px}.progress-bar{height:16px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:linear-gradient(90deg,#34d399,#22d3ee);border-radius:99px}.footer{margin-top:40px;font-size:11px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:16px}@media print{body{padding:20px}}</style></head><body><div class="header"><h1>${schoolName}</h1><p>${schoolAddress}</p><p style="margin-top:12px;font-size:14px;font-weight:700;color:#334155">RAPOR MINI SISWA</p><p>Tahun Ajaran ${schoolTahunAjaran} — Semester ${SCHOOL.semester}</p></div><div class="info-grid"><div><span class="label">Nama</span>: ${siswa.nama}</div><div><span class="label">NISN</span>: ${siswa.nisn}</div><div><span class="label">Kelas</span>: ${siswa.kelas || "-"}</div><div><span class="label">Jenis Kelamin</span>: ${siswa.jk === "L" ? "Laki-laki" : "Perempuan"}</div></div><div class="section-title">Rekap Kehadiran</div><div class="progress-bar"><div class="progress-fill" style="width:${hadirPct}%"></div></div><p style="font-size:12px;color:#64748b">Tingkat kehadiran: <strong>${hadirPct}%</strong></p><table><tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpha</th><th>Total</th></tr><tr><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#059669;font-weight:700">${absensi.hadir}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#d97706;font-weight:700">${absensi.sakit}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#2563eb;font-weight:700">${absensi.izin}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#dc2626;font-weight:700">${absensi.alpha}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-weight:700">${absensi.total}</td></tr></table><div class="section-title">Prestasi</div><table><tr><th style="width:40px;text-align:center">No</th><th>Jenis Lomba</th><th style="text-align:center">Peringkat</th><th style="text-align:center">Tingkat</th></tr>${prestasiRows}</table><div class="footer"><p>Dicetak dari Portal ${BRAND.appName} - ${schoolName}</p><p>Tanggal cetak: ${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div></body></html>`);
-                  w.document.close();
-                  w.print();
+                  openPrintWindow({
+                    title: `Rapor Mini - ${siswa.nama}`,
+                    styles: `
+                      body { font-family: 'Segoe UI', Tahoma, sans-serif; padding: 32px; color: #1e293b; line-height: 1.6; }
+                      .header { text-align: center; border-bottom: 3px double #334155; padding-bottom: 16px; margin-bottom: 24px; }
+                      .header h1 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 2px; }
+                      .header p { margin: 4px 0 0; font-size: 12px; color: #64748b; }
+                      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 24px; font-size: 13px; }
+                      .info-grid div { display: flex; }
+                      .info-grid .label { width: 120px; font-weight: 600; color: #475569; }
+                      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+                      th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+                      .section-title { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: #334155; border-left: 4px solid #8b5cf6; padding-left: 8px; }
+                      .progress-bar { height: 16px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+                      .progress-fill { height: 100%; background: linear-gradient(90deg, #34d399, #22d3ee); border-radius: 99px; }
+                      .footer { margin-top: 40px; font-size: 11px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+                      @media print { body { padding: 12px; } }
+                    `,
+                    bodyHtml: `
+                      <div class="header">
+                        <h1>${escapeHtml(schoolName)}</h1>
+                        <p>${escapeHtml(schoolAddress)}</p>
+                        <p style="margin-top:12px;font-size:14px;font-weight:700;color:#334155">RAPOR MINI SISWA</p>
+                        <p>Tahun Ajaran ${escapeHtml(schoolTahunAjaran)} — Semester ${escapeHtml(SCHOOL.semester)}</p>
+                      </div>
+                      <div class="info-grid">
+                        <div><span class="label">Nama</span>: ${escapeHtml(siswa.nama)}</div>
+                        <div><span class="label">NISN</span>: ${escapeHtml(siswa.nisn)}</div>
+                        <div><span class="label">Kelas</span>: ${escapeHtml(siswa.kelas || "-")}</div>
+                        <div><span class="label">Jenis Kelamin</span>: ${siswa.jk === "L" ? "Laki-laki" : "Perempuan"}</div>
+                      </div>
+                      <div class="section-title">Rekap Kehadiran</div>
+                      <div class="progress-bar"><div class="progress-fill" style="width:${hadirPct}%"></div></div>
+                      <p style="font-size:12px;color:#64748b">Tingkat kehadiran: <strong>${hadirPct}%</strong></p>
+                      <table>
+                        <tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpha</th><th>Total</th></tr>
+                        <tr>
+                          <td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#059669;font-weight:700">${absensi.hadir}</td>
+                          <td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#d97706;font-weight:700">${absensi.sakit}</td>
+                          <td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#2563eb;font-weight:700">${absensi.izin}</td>
+                          <td style="padding:8px;border:1px solid #e2e8f0;text-align:center;color:#dc2626;font-weight:700">${absensi.alpha}</td>
+                          <td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-weight:700">${absensi.total}</td>
+                        </tr>
+                      </table>
+                      <div class="section-title">Prestasi</div>
+                      <table>
+                        <tr><th style="width:40px;text-align:center">No</th><th>Jenis Lomba</th><th style="text-align:center">Peringkat</th><th style="text-align:center">Tingkat</th></tr>
+                        ${prestasiRows}
+                      </table>
+                      <div class="footer">
+                        <p>Dicetak dari Portal ${escapeHtml(BRAND.appName)} - ${escapeHtml(schoolName)}</p>
+                        <p>Tanggal cetak: ${escapeHtml(new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</p>
+                      </div>
+                    `,
+                  });
                 }}
                 className="w-full py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 group/btn active:scale-95"
                 style={{
@@ -1486,115 +1537,41 @@ export default function PortalOrangTua() {
                       ? tglMulaiFormatted 
                       : `${tglMulaiFormatted} s.d. ${tglSelesaiFormatted}`;
 
-                    const w = window.open("", "_blank");
-                    if (!w) return;
-                    w.document.write(`
-                      <!DOCTYPE html>
-                      <html>
-                      <head>
-                        <title>Surat Keterangan Izin - ${siswa?.nama}</title>
-                        <style>
-                          body {
-                            font-family: 'Times New Roman', Times, serif;
-                            margin: 0;
-                            padding: 50px 70px;
-                            color: #000;
-                            line-height: 1.6;
-                            font-size: 16px;
-                          }
-                          .header {
-                            text-align: center;
-                            border-bottom: 3px double #000;
-                            padding-bottom: 10px;
-                            margin-bottom: 30px;
-                          }
-                          .header h1 {
-                            margin: 0;
-                            font-size: 22px;
-                            text-transform: uppercase;
-                            font-weight: bold;
-                          }
-                          .header p {
-                            margin: 3px 0 0;
-                            font-size: 13px;
-                          }
-                          .title {
-                            text-align: center;
-                            font-weight: bold;
-                            text-decoration: underline;
-                            text-transform: uppercase;
-                            margin-bottom: 30px;
-                            font-size: 18px;
-                          }
-                          .content {
-                            text-align: justify;
-                            margin-bottom: 30px;
-                          }
-                          .table-info {
-                            margin: 15px 30px;
-                          }
-                          .table-info td {
-                            padding: 4px 10px;
-                            vertical-align: top;
-                          }
-                          .table-info td.label {
-                            width: 150px;
-                          }
-                          .signature-area {
-                            margin-top: 50px;
-                            display: flex;
-                            justify-content: space-between;
-                          }
-                          .signature-box {
-                            width: 200px;
-                            text-align: center;
-                          }
-                          .signature-space {
-                            height: 80px;
-                          }
-                          @media print {
-                            body {
-                              padding: 20px 30px;
-                            }
-                          }
-                        </style>
-                      </head>
-                      <body>
+                    const opened = openPrintWindow({
+                      title: `Surat Keterangan Izin - ${siswa?.nama || ""}`,
+                      styles: `
+                        body { font-family: 'Times New Roman', Times, serif; padding: 40px 60px; color: #000; line-height: 1.6; font-size: 16px; }
+                        .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 30px; }
+                        .header h1 { margin: 0; font-size: 22px; text-transform: uppercase; font-weight: bold; }
+                        .header p { margin: 3px 0 0; font-size: 13px; }
+                        .title { text-align: center; font-weight: bold; text-decoration: underline; text-transform: uppercase; margin-bottom: 30px; font-size: 18px; }
+                        .content { text-align: justify; margin-bottom: 30px; }
+                        .table-info { margin: 15px 30px; }
+                        .table-info td { padding: 4px 10px; vertical-align: top; }
+                        .table-info td.label { width: 150px; }
+                        .signature-area { margin-top: 50px; display: flex; justify-content: space-between; }
+                        .signature-box { width: 220px; text-align: center; }
+                        .signature-space { height: 80px; }
+                        @media print { body { padding: 16px 24px; } }
+                      `,
+                      bodyHtml: `
                         <div class="header">
-                          <h1>${schoolName}</h1>
-                          <p>${schoolAddress}</p>
-                          <p>Telepon: ${SCHOOL.telepon || "-"} | Email: ${SCHOOL.email || "-"}</p>
+                          <h1>${escapeHtml(schoolName)}</h1>
+                          <p>${escapeHtml(schoolAddress)}</p>
+                          <p>Telepon: ${escapeHtml(SCHOOL.telepon || "-")} | Email: ${escapeHtml(SCHOOL.email || "-")}</p>
                         </div>
-                        
                         <div class="title">SURAT PERNYATAAN IZIN ORANG TUA / WALI</div>
-
                         <div class="content">
                           <p>Yang bertanda tangan di bawah ini selaku Orang Tua / Wali murid dari siswa:</p>
-                          
                           <table class="table-info">
-                            <tr>
-                              <td class="label">Nama Lengkap</td>
-                              <td>: <strong>${siswa?.nama}</strong></td>
-                            </tr>
-                            <tr>
-                              <td class="label">NISN / ID</td>
-                              <td>: ${siswa?.nisn || "-"}</td>
-                            </tr>
-                            <tr>
-                              <td class="label">Kelas</td>
-                              <td>: ${siswa?.kelas || "-"}</td>
-                            </tr>
-                            <tr>
-                              <td class="label">Sekolah</td>
-                              <td>: ${schoolName}</td>
-                            </tr>
+                            <tr><td class="label">Nama Lengkap</td><td>: <strong>${escapeHtml(siswa?.nama)}</strong></td></tr>
+                            <tr><td class="label">NISN / ID</td><td>: ${escapeHtml(siswa?.nisn || "-")}</td></tr>
+                            <tr><td class="label">Kelas</td><td>: ${escapeHtml(siswa?.kelas || "-")}</td></tr>
+                            <tr><td class="label">Sekolah</td><td>: ${escapeHtml(schoolName)}</td></tr>
                           </table>
-
-                          <p>Menerangkan bahwa anak tersebut di atas tidak dapat mengikuti kegiatan belajar mengajar sebagaimana mestinya pada <strong>${dateRangeStr}</strong> dikarenakan <strong>${izinAlasan === "sakit" ? "SAKIT" : izinAlasan.toUpperCase()}</strong> dengan keterangan: ${izinKeterangan}.</p>
-                          
+                          <p>Menerangkan bahwa anak tersebut di atas tidak dapat mengikuti kegiatan belajar mengajar sebagaimana mestinya pada <strong>${escapeHtml(dateRangeStr)}</strong> dikarenakan <strong>${escapeHtml(izinAlasan === "sakit" ? "SAKIT" : izinAlasan.toUpperCase())}</strong> dengan keterangan: ${escapeHtml(izinKeterangan)}.</p>
                           <p>Demikian surat izin ini kami buat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya. Atas perhatian Bapak/Ibu Wali Kelas dan Pihak Sekolah, kami ucapkan terima kasih.</p>
                         </div>
-
                         <div class="signature-area">
                           <div class="signature-box">
                             <p>Mengetahui,</p>
@@ -1602,26 +1579,19 @@ export default function PortalOrangTua() {
                             <div class="signature-space"></div>
                             <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px;">( .................................... )</p>
                           </div>
-                          
                           <div class="signature-box">
-                            <p>${schoolKota}, ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
+                            <p>${escapeHtml(schoolKota)}, ${escapeHtml(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }))}</p>
                             <p>Hormat Kami, Orang Tua/Wali</p>
                             <div class="signature-space"></div>
                             <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px;">( .................................... )</p>
                           </div>
                         </div>
-
-                        <script>
-                          window.onload = function() {
-                            window.print();
-                          }
-                        </script>
-                      </body>
-                      </html>
-                    `);
-                    w.document.close();
-                    setShowIzinModal(false);
-                    toast.success("Surat Izin berhasil dibuat! Silakan cetak dokumen.");
+                      `,
+                    });
+                    if (opened) {
+                      setShowIzinModal(false);
+                      toast.success("Surat Izin berhasil dibuat! Silakan cetak dokumen.");
+                    }
                   }}
                   className="w-full py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white shadow-lg shadow-rose-500/20 active:scale-98"
                 >

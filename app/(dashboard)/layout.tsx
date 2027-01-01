@@ -93,18 +93,18 @@ export default async function DashboardLayout({
           {/* Ambient background decoration */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
-              className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-[0.06]"
+              className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-[0.10] transition-all duration-500"
               style={{
                 background:
-                  "radial-gradient(circle, #8b5cf6 0%, transparent 70%)",
+                  "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
                 filter: "blur(80px)",
               }}
             />
             <div
-              className="absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full opacity-[0.05]"
+              className="absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full opacity-[0.08] transition-all duration-500"
               style={{
                 background:
-                  "radial-gradient(circle, #22d3ee 0%, transparent 70%)",
+                  "radial-gradient(circle, var(--accent) 0%, transparent 70%)",
                 filter: "blur(100px)",
               }}
             />

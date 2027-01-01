@@ -114,7 +114,7 @@ export default function PengaturanPage() {
     nama_sekolah: SCHOOL.nama, npsn: "", alamat_sekolah: "",
     nama_kepsek: "", nip_kepsek: "", logo_url: "", kop_surat_url: "",
     ttd_url: "", stempel_url: "", gas_web_app_url: "",
-    tahun_ajaran: "2025/2026", lat_sekolah: "", lng_sekolah: "",
+    tahun_ajaran: SCHOOL.tahunAjaran, lat_sekolah: "", lng_sekolah: "",
   });
 
   const updateForm = (patch: Partial<Pengaturan>) => {
@@ -145,7 +145,7 @@ export default function PengaturanPage() {
         ttd_url: form.ttd_url || null,
         stempel_url: form.stempel_url || null,
         gas_web_app_url: form.gas_web_app_url || null,
-        tahun_ajaran: form.tahun_ajaran || "2025/2026",
+        tahun_ajaran: form.tahun_ajaran || SCHOOL.tahunAjaran,
         lat_sekolah: form.lat_sekolah || null,
         lng_sekolah: form.lng_sekolah || null,
       };

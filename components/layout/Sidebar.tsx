@@ -109,7 +109,6 @@ const NAV_SECTIONS: NavSection[] = [
         href: "/siswa",
         children: [
           { label: "Buku Induk", href: "/siswa", icon: BookOpen },
-          { label: "FaceGrid Audit", href: "/siswa/facegrid", icon: Camera },
           { label: "AI Migration", href: "/migration", icon: Sparkles },
           { label: "Dapodik Sync", href: "/dapodik", icon: RefreshCw },
           { label: "Zonasi Siswa", href: "/peta", icon: Map },
@@ -138,7 +137,6 @@ const NAV_SECTIONS: NavSection[] = [
         href: "/master-kelas",
         children: [
           { label: "Daftar Kelas", href: "/master-kelas", icon: Layers },
-          { label: "Denah Tempat Duduk", href: "/denah", icon: LayoutGrid },
           { label: "Jadwal Pelajaran", href: "/jadwal", icon: CalendarDays },
         ],
       },
@@ -159,9 +157,7 @@ const NAV_SECTIONS: NavSection[] = [
           { label: "PIP / Beasiswa", href: "/pip", icon: Coins },
           { label: "Ekstrakurikuler", href: "/eskul", icon: Rocket },
           { label: "Prestasi", href: "/prestasi", icon: Trophy },
-          { label: "Leaderboard", href: "/leaderboard", icon: Crown },
           { label: "WhatsApp Blast", href: "/whatsapp", icon: MessageSquare },
-          { label: "Digital Wallet", href: "/wallet", icon: Wallet },
           { label: "Kelulusan", href: "/kelulusan", icon: GraduationCap },
           { label: "Verifikasi SPMB", href: "/spmb", icon: ClipboardCheck },
         ],
@@ -178,8 +174,6 @@ const NAV_SECTIONS: NavSection[] = [
         href: "/alumni",
         children: [
           { label: "Buku Alumni", href: "/alumni", icon: GraduationCap },
-          { label: "Kapsul Waktu", href: "/kapsul-waktu", icon: Clock },
-          { label: "Tracer Study", href: "/tracer", icon: Telescope },
           { label: "Laporan & Analitik", href: "/laporan", icon: BarChart3 },
           { label: "Ekspor Data", href: "/ekspor", icon: Download },
           { label: "Print Center", href: "/cetak", icon: Printer },

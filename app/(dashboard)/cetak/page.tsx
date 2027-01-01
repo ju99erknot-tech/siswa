@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState, useMemo } from "react";
+import { openPrintWindow, escapeHtml } from "@/lib/print";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Printer,
@@ -167,40 +168,48 @@ export default function CetakPage() {
 
   const printDaftarSiswa = (siswas: Siswa[]) => {
     const kelas = siswas[0]?.kelas ?? selectedKelas;
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>Daftar Siswa</title>
-    <style>body{font-family:Arial;margin:20px;font-size:11px}.kop{text-align:center;border-bottom:3px double #000;margin-bottom:15px;padding-bottom:10px}
-    h3{text-align:center;margin:5px 0}p{text-align:center;margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:12px}
-    th{background:#e0e0e0;border:1px solid #333;padding:6px;text-align:center}td{border:1px solid #333;padding:5px}
-    .footer{margin-top:30px;display:flex;justify-content:space-between;font-size:11px}
-    @media print{@page{size:A4}body{margin:10mm}}</style></head>
-    <body><div class="kop"><h3 style="font-size:14px;text-transform:uppercase">${config.namaSekolah}</h3>
-    <p>NPSN: ${config.npsn} | Tahun Ajaran ${config.tahunAjaran}</p></div>
-    <h3>DAFTAR SISWA KELAS ${kelas}</h3>
-    <table><thead><tr><th>No</th><th>Nama Lengkap</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Orang Tua</th><th>No. WA</th></tr></thead>
-    <tbody>${siswas
-      .map(
-        (
-          s,
-          i,
-        ) => `<tr><td style="text-align:center">${i + 1}</td><td>${s.nama}</td>
-    <td>${s.nisn || "-"}</td><td style="text-align:center">${s.jk || "-"}</td>
-    <td>${s.tempat_lahir || "-"}, ${s.tanggal_lahir ? new Date(s.tanggal_lahir).toLocaleDateString("id-ID") : "-"}</td>
-    <td>${s.nama_ayah || s.nama_ibu || "-"}</td><td>${s.no_wa || "-"}</td></tr>`,
-      )
-      .join("")}
-    </tbody></table>
-    <div class="footer"><div>Mengetahui, Kepala Sekolah<br><br><br><br>
-    <strong>${config.namaKepsek || "____________________"}</strong><br>NIP. ${config.nipKepsek || "____________________"}</div>
-    <div style="text-align:right">${config.kotaSekolah || "Kota"}, ${new Date().toLocaleDateString("id-ID", { dateStyle: "long" })}<br>
-    Wali Kelas<br><br><br><br>____________________<br>NIP. ____________________</div></div>
-    </body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: `Daftar Siswa Kelas ${kelas}`,
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 16px; font-size: 11px; }
+        .kop { text-align: center; border-bottom: 3px double #000; margin-bottom: 15px; padding-bottom: 10px; }
+        h3 { text-align: center; margin: 5px 0; }
+        p { text-align: center; margin: 3px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th { background: #e0e0e0; border: 1px solid #333; padding: 6px; text-align: center; }
+        td { border: 1px solid #333; padding: 5px; }
+        .footer { margin-top: 30px; display: flex; justify-content: space-between; font-size: 11px; }
+        @media print { @page { size: A4; } body { margin: 10mm; } }
+      `,
+      bodyHtml: `
+        <div class="kop">
+          <h3 style="font-size:14px;text-transform:uppercase">${escapeHtml(config.namaSekolah)}</h3>
+          <p>NPSN: ${escapeHtml(config.npsn)} | Tahun Ajaran ${escapeHtml(config.tahunAjaran)}</p>
+        </div>
+        <h3>DAFTAR SISWA KELAS ${escapeHtml(kelas)}</h3>
+        <table>
+          <thead><tr><th>No</th><th>Nama Lengkap</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Orang Tua</th><th>No. WA</th></tr></thead>
+          <tbody>${siswas
+            .map(
+              (s, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${escapeHtml(s.nama)}</td>
+              <td>${escapeHtml(s.nisn || "-")}</td><td style="text-align:center">${escapeHtml(s.jk || "-")}</td>
+              <td>${escapeHtml(s.tempat_lahir || "-")}, ${escapeHtml(s.tanggal_lahir ? new Date(s.tanggal_lahir).toLocaleDateString("id-ID") : "-")}</td>
+              <td>${escapeHtml(s.nama_ayah || s.nama_ibu || "-")}</td><td>${escapeHtml(s.no_wa || "-")}</td></tr>`,
+            )
+            .join("")}
+          </tbody>
+        </table>
+        <div class="footer">
+          <div>Mengetahui, Kepala Sekolah<br><br><br><br>
+            <strong>${escapeHtml(config.namaKepsek || "____________________")}</strong><br>NIP. ${escapeHtml(config.nipKepsek || "____________________")}
+          </div>
+          <div style="text-align:right">${escapeHtml(config.kotaSekolah || "Kota")}, ${escapeHtml(new Date().toLocaleDateString("id-ID", { dateStyle: "long" }))}<br>
+            Wali Kelas<br><br><br><br>____________________<br>NIP. ____________________
+          </div>
+        </div>
+      `,
+    });
+    if (!opened) return;
     addHistory("Daftar Siswa", `Kelas ${kelas} (${siswas.length} siswa)`);
     toast.success("Dokumen siap dicetak!");
   };
@@ -208,107 +217,98 @@ export default function CetakPage() {
   const printDaftarHadir = (siswas: Siswa[]) => {
     const kelas = siswas[0]?.kelas ?? selectedKelas;
     const months = [
-      "Januari",
-      "Februari",
-      "Maret",
-      "April",
-      "Mei",
-      "Juni",
-      "Juli",
-      "Agustus",
-      "September",
-      "Oktober",
-      "November",
-      "Desember",
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember",
     ];
     const now = new Date();
-    const daysInMonth = new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      0,
-    ).getDate();
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>Daftar Hadir</title>
-    <style>body{font-family:Arial;margin:5mm;font-size:8px}table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #000;padding:2px;text-align:center;vertical-align:middle}
-    th{background:#e0e0e0;font-size:7px}.kop{text-align:center;margin-bottom:8px}
-    @media print{@page{size:A3 landscape;margin:5mm}}</style></head>
-    <body><div class="kop"><strong style="font-size:10px">${config.namaSekolah}</strong><br>
-    DAFTAR HADIR KELAS ${kelas} — ${months[now.getMonth()]} ${now.getFullYear()}</div>
-    <table><thead><tr><th>No</th><th style="width:130px">Nama Siswa</th>
-    ${Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join("")}
-    <th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr></thead>
-    <tbody>${siswas
-      .map(
-        (
-          s,
-          i,
-        ) => `<tr><td>${i + 1}</td><td style="text-align:left;padding:2px 3px">${s.nama}</td>
-    ${Array.from({ length: daysInMonth }, () => "<td></td>").join("")}
-    <td></td><td></td><td></td><td></td><td></td></tr>`,
-      )
-      .join("")}
-    </tbody></table></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const opened = openPrintWindow({
+      title: `Daftar Hadir Kelas ${kelas}`,
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 5mm; font-size: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #000; padding: 2px; text-align: center; vertical-align: middle; }
+        th { background: #e0e0e0; font-size: 7px; }
+        .kop { text-align: center; margin-bottom: 8px; }
+        @media print { @page { size: A3 landscape; margin: 5mm; } }
+      `,
+      bodyHtml: `
+        <div class="kop">
+          <strong style="font-size:10px">${escapeHtml(config.namaSekolah)}</strong><br>
+          DAFTAR HADIR KELAS ${escapeHtml(kelas)} — ${months[now.getMonth()]} ${now.getFullYear()}
+        </div>
+        <table>
+          <thead><tr><th>No</th><th style="width:130px">Nama Siswa</th>
+            ${Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join("")}
+            <th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr></thead>
+          <tbody>${siswas
+            .map(
+              (s, i) => `<tr><td>${i + 1}</td><td style="text-align:left;padding:2px 3px">${escapeHtml(s.nama)}</td>
+              ${Array.from({ length: daysInMonth }, () => "<td></td>").join("")}
+              <td></td><td></td><td></td><td></td><td></td></tr>`,
+            )
+            .join("")}
+          </tbody>
+        </table>
+      `,
+    });
+    if (!opened) return;
     addHistory("Daftar Hadir", `Kelas ${kelas}`);
     toast.success("Daftar hadir siap dicetak!");
   };
 
   const printLabelMeja = (siswas: Siswa[]) => {
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>Label Meja</title>
-    <style>body{font-family:Arial;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding:8mm}
-    .label{border:1px solid #000;padding:4mm;height:38mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-sizing:border-box}
-    .school{font-size:7px;color:#555;margin-bottom:2mm}.nama{font-size:13px;font-weight:bold;margin:1mm 0}
-    .nisn{font-size:9px}.kelas{font-size:9px;margin-top:1mm}
-    @media print{@page{size:A4;margin:0}}</style></head>
-    <body><div class="grid">${siswas
-      .map(
-        (s) => `<div class="label">
-    <div class="school">${config.namaSekolah}</div>
-    <div class="nama">${s.nama}</div>
-    <div class="nisn">NISN: ${s.nisn || "-"}</div>
-    <div class="kelas">Kelas ${s.kelas || "-"} | T.A. ${config.tahunAjaran}</div>
-    </div>`,
-      )
-      .join("")}</div></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: "Label Meja",
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; padding: 8mm; }
+        .label { border: 1px solid #000; padding: 4mm; height: 38mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-sizing: border-box; }
+        .school { font-size: 7px; color: #555; margin-bottom: 2mm; }
+        .nama { font-size: 13px; font-weight: bold; margin: 1mm 0; }
+        .nisn { font-size: 9px; }
+        .kelas { font-size: 9px; margin-top: 1mm; }
+        @media print { @page { size: A4; margin: 0; } }
+      `,
+      bodyHtml: `<div class="grid">${siswas
+        .map(
+          (s) => `<div class="label">
+            <div class="school">${escapeHtml(config.namaSekolah)}</div>
+            <div class="nama">${escapeHtml(s.nama)}</div>
+            <div class="nisn">NISN: ${escapeHtml(s.nisn || "-")}</div>
+            <div class="kelas">Kelas ${escapeHtml(s.kelas || "-")} | T.A. ${escapeHtml(config.tahunAjaran)}</div>
+          </div>`,
+        )
+        .join("")}</div>`,
+    });
+    if (!opened) return;
     addHistory("Label Meja", `${siswas.length} label`);
     toast.success("Label meja siap dicetak!");
   };
 
   const printQRSiswa = (siswas: Siswa[]) => {
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>QR Code Siswa</title>
-    <style>body{font-family:Arial;margin:10px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-    .card{border:1px solid #ccc;border-radius:6px;padding:8px;text-align:center}
-    .card img{width:80px;height:80px}.nama{font-size:10px;font-weight:bold;margin:4px 0 2px}.nisn{font-size:8px;color:#555}
-    @media print{@page{size:A4;margin:5mm}}</style></head>
-    <body><div class="grid">${siswas
-      .map(
-        (s) => `<div class="card">
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=NISN:${s.nisn || s.id}" alt="${s.nama}" onerror="this.src=''" />
-    <div class="nama">${s.nama}</div>
-    <div class="nisn">${s.nisn || "-"} · ${s.kelas || "-"}</div>
-    </div>`,
-      )
-      .join("")}</div></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: "QR Code Siswa",
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .card { border: 1px solid #ccc; border-radius: 6px; padding: 8px; text-align: center; }
+        .card img { width: 80px; height: 80px; }
+        .nama { font-size: 10px; font-weight: bold; margin: 4px 0 2px; }
+        .nisn { font-size: 8px; color: #555; }
+        @media print { @page { size: A4; margin: 5mm; } }
+      `,
+      bodyHtml: `<div class="grid">${siswas
+        .map(
+          (s) => `<div class="card">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`NISN:${s.nisn || s.id}`)}" alt="${escapeHtml(s.nama)}" />
+            <div class="nama">${escapeHtml(s.nama)}</div>
+            <div class="nisn">${escapeHtml(s.nisn || "-")} · ${escapeHtml(s.kelas || "-")}</div>
+          </div>`,
+        )
+        .join("")}</div>`,
+    });
+    if (!opened) return;
     addHistory("QR Code Siswa", `${siswas.length} QR code`);
     toast.success("QR code siap dicetak!");
   };
@@ -317,155 +317,171 @@ export default function CetakPage() {
     const laki = siswas.filter((s) => s.jk === "L").length;
     const perempuan = siswas.filter((s) => s.jk === "P").length;
     const withNISN = siswas.filter((s) => s.nisn).length;
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Kartu Kelas ${kelas}</title>
-    <style>body{font-family:Arial;margin:20px;font-size:11px}.box{border:2px solid #000;padding:12px;margin:10px 0;border-radius:4px}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{text-align:center;padding:8px;border:1px solid #ccc;border-radius:4px}
-    .stat-num{font-size:24px;font-weight:bold}.stat-label{font-size:9px;color:#555}h2{text-align:center;border-bottom:2px solid #000;padding-bottom:8px}
-    @media print{@page{size:A4}}</style></head>
-    <body><h2>${config.namaSekolah}<br>KARTU KELAS ${kelas}</h2>
-    <p style="text-align:center">Tahun Ajaran ${config.tahunAjaran}</p>
-    <div class="grid2">
-    <div class="stat"><div class="stat-num">${siswas.length}</div><div class="stat-label">Total Siswa</div></div>
-    <div class="stat"><div class="stat-num">${laki}</div><div class="stat-label">Laki-laki</div></div>
-    <div class="stat"><div class="stat-num">${perempuan}</div><div class="stat-label">Perempuan</div></div>
-    <div class="stat"><div class="stat-num">${withNISN}</div><div class="stat-label">Sudah ada NISN</div></div>
-    </div>
-    <div class="box"><strong>Daftar Nama Siswa:</strong>
-    <ol style="columns:2;margin-top:8px">${siswas.map((s) => `<li>${s.nama} (${s.jk || "-"})</li>`).join("")}</ol>
-    </div></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: `Kartu Kelas ${kelas}`,
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 20px; font-size: 11px; }
+        .box { border: 2px solid #000; padding: 12px; margin: 10px 0; border-radius: 4px; }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat { text-align: center; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .stat-num { font-size: 24px; font-weight: bold; }
+        .stat-label { font-size: 9px; color: #555; }
+        h2 { text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; }
+        @media print { @page { size: A4; } }
+      `,
+      bodyHtml: `
+        <h2>${escapeHtml(config.namaSekolah)}<br>KARTU KELAS ${escapeHtml(kelas)}</h2>
+        <p style="text-align:center">Tahun Ajaran ${escapeHtml(config.tahunAjaran)}</p>
+        <div class="grid2">
+          <div class="stat"><div class="stat-num">${siswas.length}</div><div class="stat-label">Total Siswa</div></div>
+          <div class="stat"><div class="stat-num">${laki}</div><div class="stat-label">Laki-laki</div></div>
+          <div class="stat"><div class="stat-num">${perempuan}</div><div class="stat-label">Perempuan</div></div>
+          <div class="stat"><div class="stat-num">${withNISN}</div><div class="stat-label">Sudah ada NISN</div></div>
+        </div>
+        <div class="box"><strong>Daftar Nama Siswa:</strong>
+          <ol style="columns:2;margin-top:8px">${siswas.map((s) => `<li>${escapeHtml(s.nama)} (${escapeHtml(s.jk || "-")})</li>`).join("")}</ol>
+        </div>
+      `,
+    });
+    if (!opened) return;
     addHistory("Kartu Data Kelas", `Kelas ${kelas}`);
     toast.success("Kartu kelas siap dicetak!");
   };
 
   const printBukuInduk = (siswa: Siswa) => {
-    // Simplified print — full BukuIndukOfficial component can be used via dynamic import
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Buku Induk ${siswa.nama}</title>
-    <style>body{font-family:Arial;margin:20px;font-size:10px}h3{text-align:center}table{width:100%;border-collapse:collapse;margin:8px 0}
-    td{border:1px solid #ccc;padding:5px}td:first-child{width:45%;background:#f5f5f5;font-weight:500}
-    .section{font-weight:bold;background:#e0e0e0!important;text-align:center}
-    @media print{@page{size:A4}}</style></head>
-    <body><h3>${config.namaSekolah} — BUKU INDUK SISWA</h3>
-    <table>
-    <tr><td class="section" colspan="2">I. IDENTITAS SISWA</td></tr>
-    <tr><td>Nama Lengkap</td><td>${siswa.nama}</td></tr>
-    <tr><td>NISN</td><td>${siswa.nisn || "-"}</td></tr>
-    <tr><td>NIK</td><td>${siswa.nik || "-"}</td></tr>
-    <tr><td>No. KK</td><td>${siswa.no_kk || "-"}</td></tr>
-    <tr><td>Jenis Kelamin</td><td>${siswa.jk === "L" ? "Laki-laki" : "Perempuan"}</td></tr>
-    <tr><td>Tempat Lahir</td><td>${siswa.tempat_lahir || "-"}</td></tr>
-    <tr><td>Tanggal Lahir</td><td>${siswa.tanggal_lahir ? new Date(siswa.tanggal_lahir).toLocaleDateString("id-ID", { dateStyle: "long" }) : "-"}</td></tr>
-    <tr><td>Agama</td><td>${siswa.agama || "-"}</td></tr>
-    <tr><td>Kelas</td><td>${siswa.kelas || "-"}</td></tr>
-    <tr><td class="section" colspan="2">II. DOMISILI</td></tr>
-    <tr><td>Alamat</td><td>${siswa.alamat || "-"}</td></tr>
-    <tr><td>RT/RW</td><td>${siswa.rt || "-"} / ${siswa.rw || "-"}</td></tr>
-    <tr><td>Kelurahan/Desa</td><td>${siswa.kelurahan || "-"}</td></tr>
-    <tr><td>Kecamatan</td><td>${siswa.kecamatan || "-"}</td></tr>
-    <tr><td class="section" colspan="2">III. ORANG TUA</td></tr>
-    <tr><td>Nama Ayah</td><td>${siswa.nama_ayah || "-"}</td></tr>
-    <tr><td>Nama Ibu</td><td>${siswa.nama_ibu || "-"}</td></tr>
-    <tr><td>No. WA</td><td>${siswa.no_wa || "-"}</td></tr>
-    </table></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: `Buku Induk ${siswa.nama}`,
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 20px; font-size: 10px; }
+        h3 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+        td { border: 1px solid #ccc; padding: 5px; }
+        td:first-child { width: 45%; background: #f5f5f5; font-weight: 500; }
+        .section { font-weight: bold; background: #e0e0e0 !important; text-align: center; }
+        @media print { @page { size: A4; } }
+      `,
+      bodyHtml: `
+        <h3>${escapeHtml(config.namaSekolah)} — BUKU INDUK SISWA</h3>
+        <table>
+          <tr><td class="section" colspan="2">I. IDENTITAS SISWA</td></tr>
+          <tr><td>Nama Lengkap</td><td>${escapeHtml(siswa.nama)}</td></tr>
+          <tr><td>NISN</td><td>${escapeHtml(siswa.nisn || "-")}</td></tr>
+          <tr><td>NIK</td><td>${escapeHtml(siswa.nik || "-")}</td></tr>
+          <tr><td>No. KK</td><td>${escapeHtml(siswa.no_kk || "-")}</td></tr>
+          <tr><td>Jenis Kelamin</td><td>${siswa.jk === "L" ? "Laki-laki" : "Perempuan"}</td></tr>
+          <tr><td>Tempat Lahir</td><td>${escapeHtml(siswa.tempat_lahir || "-")}</td></tr>
+          <tr><td>Tanggal Lahir</td><td>${escapeHtml(siswa.tanggal_lahir ? new Date(siswa.tanggal_lahir).toLocaleDateString("id-ID", { dateStyle: "long" }) : "-")}</td></tr>
+          <tr><td>Agama</td><td>${escapeHtml(siswa.agama || "-")}</td></tr>
+          <tr><td>Kelas</td><td>${escapeHtml(siswa.kelas || "-")}</td></tr>
+          <tr><td class="section" colspan="2">II. DOMISILI</td></tr>
+          <tr><td>Alamat</td><td>${escapeHtml(siswa.alamat || "-")}</td></tr>
+          <tr><td>RT/RW</td><td>${escapeHtml(siswa.rt || "-")} / ${escapeHtml(siswa.rw || "-")}</td></tr>
+          <tr><td>Kelurahan/Desa</td><td>${escapeHtml(siswa.kelurahan || "-")}</td></tr>
+          <tr><td>Kecamatan</td><td>${escapeHtml(siswa.kecamatan || "-")}</td></tr>
+          <tr><td class="section" colspan="2">III. ORANG TUA</td></tr>
+          <tr><td>Nama Ayah</td><td>${escapeHtml(siswa.nama_ayah || "-")}</td></tr>
+          <tr><td>Nama Ibu</td><td>${escapeHtml(siswa.nama_ibu || "-")}</td></tr>
+          <tr><td>No. WA</td><td>${escapeHtml(siswa.no_wa || "-")}</td></tr>
+        </table>
+      `,
+    });
+    if (!opened) return;
     addHistory("Buku Induk", siswa.nama);
     toast.success(`Buku Induk ${siswa.nama} siap dicetak!`);
   };
 
   const printKartuSiswa = (siswa: Siswa) => {
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Kartu Siswa ${siswa.nama}</title>
-    <style>body{font-family:Arial;margin:20px}.card{width:85.6mm;height:53.98mm;border:2px solid #333;border-radius:6px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;font-size:9px}
-    .header{background:#1a0533;color:white;padding:5px 8px;border-radius:4px;font-size:8px;text-align:center}
-    .nama{font-size:12px;font-weight:bold;margin:5px 0 2px}.nisn{font-size:8px;color:#555}
-    @media print{@page{size:A4}}</style></head>
-    <body>
-    <div class="card">
-    <div class="header">${config.namaSekolah}</div>
-    <div><div class="nama">${siswa.nama}</div>
-    <div class="nisn">NISN: ${siswa.nisn || "-"}</div>
-    <div class="nisn">Kelas: ${siswa.kelas || "-"} | T.A. ${config.tahunAjaran}</div>
-    <div class="nisn">TTL: ${siswa.tempat_lahir || "-"}, ${siswa.tanggal_lahir ? new Date(siswa.tanggal_lahir).toLocaleDateString("id-ID") : "-"}</div></div>
-    <div style="font-size:8px;color:#888;text-align:right">${config.kotaSekolah || ""}</div>
-    </div></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: `Kartu Siswa ${siswa.nama}`,
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .card { width: 85.6mm; height: 53.98mm; border: 2px solid #333; border-radius: 6px; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; font-size: 9px; }
+        .header { background: #1a0533; color: white; padding: 5px 8px; border-radius: 4px; font-size: 8px; text-align: center; }
+        .nama { font-size: 12px; font-weight: bold; margin: 5px 0 2px; }
+        .nisn { font-size: 8px; color: #555; }
+        @media print { @page { size: A4; } }
+      `,
+      bodyHtml: `
+        <div class="card">
+          <div class="header">${escapeHtml(config.namaSekolah)}</div>
+          <div>
+            <div class="nama">${escapeHtml(siswa.nama)}</div>
+            <div class="nisn">NISN: ${escapeHtml(siswa.nisn || "-")}</div>
+            <div class="nisn">Kelas: ${escapeHtml(siswa.kelas || "-")} | T.A. ${escapeHtml(config.tahunAjaran)}</div>
+            <div class="nisn">TTL: ${escapeHtml(siswa.tempat_lahir || "-")}, ${escapeHtml(siswa.tanggal_lahir ? new Date(siswa.tanggal_lahir).toLocaleDateString("id-ID") : "-")}</div>
+          </div>
+          <div style="font-size:8px;color:#888;text-align:right">${escapeHtml(config.kotaSekolah || "")}</div>
+        </div>
+      `,
+    });
+    if (!opened) return;
     addHistory("Kartu Siswa", siswa.nama);
     toast.success(`Kartu siswa ${siswa.nama} siap dicetak!`);
   };
 
   const printRekapPrestasi = () => {
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>Rekap Prestasi</title>
-    <style>body{font-family:Arial;margin:20px;font-size:10px}h3{text-align:center}table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #ccc;padding:5px}th{background:#e0e0e0;text-align:center}
-    @media print{@page{size:A4}}</style></head>
-    <body><h3>${config.namaSekolah} — REKAP PRESTASI SISWA</h3>
-    <p style="text-align:center">Tahun Ajaran ${config.tahunAjaran}</p>
-    <table><thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Jenis Lomba</th><th>Tingkat</th><th>Peringkat</th><th>Penyelenggara</th><th>Tanggal</th></tr></thead>
-    <tbody>${dataPrestasi
-      .map(
-        (p, i) => `<tr><td style="text-align:center">${i + 1}</td>
-    <td>${(p as any).nama || "-"}</td><td>${(p as any).kelas || "-"}</td>
-    <td>${(p as any).jenis_lomba || "-"}</td><td>${(p as any).tingkat || "-"}</td>
-    <td>${(p as any).peringkat || "-"}</td><td>${(p as any).penyelenggara || "-"}</td>
-    <td>${(p as any).tanggal ? new Date((p as any).tanggal).toLocaleDateString("id-ID") : "-"}</td></tr>`,
-      )
-      .join("")}
-    </tbody></table></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: "Rekap Prestasi",
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 20px; font-size: 10px; }
+        h3 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; padding: 5px; }
+        th { background: #e0e0e0; text-align: center; }
+        @media print { @page { size: A4; } }
+      `,
+      bodyHtml: `
+        <h3>${escapeHtml(config.namaSekolah)} — REKAP PRESTASI SISWA</h3>
+        <p style="text-align:center">Tahun Ajaran ${escapeHtml(config.tahunAjaran)}</p>
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Jenis Lomba</th><th>Tingkat</th><th>Peringkat</th><th>Penyelenggara</th><th>Tanggal</th></tr></thead>
+          <tbody>${dataPrestasi
+            .map(
+              (p, i) => `<tr><td style="text-align:center">${i + 1}</td>
+              <td>${escapeHtml((p as any).nama || "-")}</td><td>${escapeHtml((p as any).kelas || "-")}</td>
+              <td>${escapeHtml((p as any).jenis_lomba || "-")}</td><td>${escapeHtml((p as any).tingkat || "-")}</td>
+              <td>${escapeHtml((p as any).peringkat || "-")}</td><td>${escapeHtml((p as any).penyelenggara || "-")}</td>
+              <td>${escapeHtml((p as any).tanggal ? new Date((p as any).tanggal).toLocaleDateString("id-ID") : "-")}</td></tr>`,
+            )
+            .join("")}
+          </tbody>
+        </table>
+      `,
+    });
+    if (!opened) return;
     addHistory("Rekap Prestasi", `${dataPrestasi.length} prestasi`);
     toast.success("Rekap prestasi siap dicetak!");
   };
 
   const printDaftarGuru = () => {
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Pop-up diblokir browser");
-      return;
-    }
-    win.document.write(`<!DOCTYPE html><html><head><title>Daftar Guru</title>
-    <style>body{font-family:Arial;margin:20px;font-size:10px}h3{text-align:center}table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #ccc;padding:5px}th{background:#e0e0e0;text-align:center}
-    @media print{@page{size:A4}}</style></head>
-    <body><h3>${config.namaSekolah} — DATA GURU & TENAGA KEPENDIDIKAN</h3>
-    <table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>JK</th><th>Kategori</th><th>No. WA</th><th>Status</th></tr></thead>
-    <tbody>${dataGuru
-      .map(
-        (g, i) => `<tr><td style="text-align:center">${i + 1}</td>
-    <td>${g.nama}</td><td>${g.nip || "-"}</td>
-    <td style="text-align:center">${g.jk === "L" ? "L" : "P"}</td>
-    <td>${g.kategori || "-"}</td><td>${g.no_wa || "-"}</td>
-    <td style="text-align:center">${g.status_aktif ? "Aktif" : "Non-Aktif"}</td></tr>`,
-      )
-      .join("")}
-    </tbody></table></body></html>`);
-    win.document.close();
-    setTimeout(() => win.print(), 400);
+    const opened = openPrintWindow({
+      title: "Daftar Guru",
+      styles: `
+        body { font-family: Arial, sans-serif; margin: 20px; font-size: 10px; }
+        h3 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; padding: 5px; }
+        th { background: #e0e0e0; text-align: center; }
+        @media print { @page { size: A4; } }
+      `,
+      bodyHtml: `
+        <h3>${escapeHtml(config.namaSekolah)} — DATA GURU & TENAGA KEPENDIDIKAN</h3>
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>JK</th><th>Kategori</th><th>No. WA</th><th>Status</th></tr></thead>
+          <tbody>${dataGuru
+            .map(
+              (g, i) => `<tr><td style="text-align:center">${i + 1}</td>
+              <td>${escapeHtml(g.nama)}</td><td>${escapeHtml(g.nip || "-")}</td>
+              <td style="text-align:center">${g.jk === "L" ? "L" : "P"}</td>
+              <td>${escapeHtml(g.kategori || "-")}</td><td>${escapeHtml(g.no_wa || "-")}</td>
+              <td style="text-align:center">${g.status_aktif ? "Aktif" : "Non-Aktif"}</td></tr>`,
+            )
+            .join("")}
+          </tbody>
+        </table>
+      `,
+    });
+    if (!opened) return;
     addHistory("Daftar Guru", `${dataGuru.length} guru`);
     toast.success("Daftar guru siap dicetak!");
   };

@@ -19,9 +19,14 @@ function applyAccent(preset: typeof ACCENT_PRESETS[0]) {
   root.style.setProperty('--primary', preset.primary)
   root.style.setProperty('--primary-hover', preset.hover)
   root.style.setProperty('--primary-active', preset.primary)
-  root.style.setProperty('--primary-subtle', hexToRgba(preset.primary, 0.12))
-  root.style.setProperty('--primary-glow', hexToRgba(preset.primary, 0.30))
-  root.style.setProperty('--primary-light', hexToRgba(preset.primary, 0.06))
+  root.style.setProperty('--primary-subtle', hexToRgba(preset.primary, 0.14))
+  root.style.setProperty('--primary-glow', hexToRgba(preset.primary, 0.35))
+  root.style.setProperty('--primary-light', hexToRgba(preset.primary, 0.08))
+  root.style.setProperty('--accent', preset.accent)
+  root.style.setProperty('--accent-hover', preset.accent)
+  root.style.setProperty('--accent-subtle', hexToRgba(preset.accent, 0.12))
+  root.style.setProperty('--accent-glow', hexToRgba(preset.accent, 0.28))
+  root.style.setProperty('--accent-light', hexToRgba(preset.accent, 0.06))
 }
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -32,17 +37,23 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 export function AccentColorPicker() {
-  const [active, setActive] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('accent_color') || 'violet'
-    }
-    return 'violet'
-  })
+  const [active, setActive] = useState<string>('violet')
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('accent_color')
+      if (saved && ACCENT_PRESETS.some(p => p.key === saved)) {
+        setActive(saved)
+      }
+    } catch {}
+  }, [])
 
   useEffect(() => {
     const preset = ACCENT_PRESETS.find(p => p.key === active)
     if (preset) applyAccent(preset)
   }, [active])
+
+  const activePreset = ACCENT_PRESETS.find(p => p.key === active) || ACCENT_PRESETS[0]
 
   const handleSelect = (key: string) => {
     setActive(key)
@@ -51,9 +62,21 @@ export function AccentColorPicker() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Palette size={14} className="text-white/40" />
-        <span className="text-[11px] font-bold text-white/50 uppercase tracking-widest">Warna Aksen</span>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Palette size={14} className="text-white/40" />
+          <span className="text-[11px] font-bold text-white/50 uppercase tracking-widest">Warna Aksen</span>
+        </div>
+        <span
+          className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
+          style={{
+            color: activePreset.hover,
+            borderColor: hexToRgba(activePreset.primary, 0.35),
+            background: hexToRgba(activePreset.primary, 0.12),
+          }}
+        >
+          {activePreset.name}
+        </span>
       </div>
       <div className="flex flex-wrap gap-2">
         {ACCENT_PRESETS.map(preset => (

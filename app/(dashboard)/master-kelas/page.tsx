@@ -34,7 +34,7 @@ export default function MasterKelasPage() {
   const [formNamaKelas, setFormNamaKelas] = useState('')
   const [formTingkat, setFormTingkat] = useState('1')
   const [formWaliKelasId, setFormWaliKelasId] = useState('')
-  const [formTahunAjaran, setFormTahunAjaran] = useState(pengaturan?.tahun_ajaran || '2025/2026')
+  const [formTahunAjaran, setFormTahunAjaran] = useState(pengaturan?.tahun_ajaran || SCHOOL.tahunAjaran)
   const [saving, setSaving] = useState(false)
 
   const guruAktif = dataGuru.filter(g => g.status_aktif)
@@ -79,7 +79,7 @@ export default function MasterKelasPage() {
 
   const openAdd = () => {
     setEditData(null); setFormNamaKelas(''); setFormTingkat('1'); setFormWaliKelasId('');
-    setFormTahunAjaran(pengaturan?.tahun_ajaran || '2025/2026'); setShowModal(true)
+    setFormTahunAjaran(pengaturan?.tahun_ajaran || SCHOOL.tahunAjaran); setShowModal(true)
   }
   const openEdit = (k: MasterKelas) => {
     setEditData(k); setFormNamaKelas(k.nama_kelas); setFormTingkat(k.tingkat);

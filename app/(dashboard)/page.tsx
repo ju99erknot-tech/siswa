@@ -28,6 +28,7 @@ import { useAppStore } from "@/store/app.store";
 import { SCHOOL } from "@/lib/school.config";
 import { getGreeting, getKelasColor } from "@/lib/utils";
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
+import { AttendanceEarlyWarning } from "@/components/shared/AttendanceEarlyWarning";
 
 interface StatCardProps {
   label: string;
@@ -453,6 +454,9 @@ export default function CommandCenterDashboard() {
           </div>
         </div>
       </div>
+
+      {/* Early Warning Kehadiran */}
+      <AttendanceEarlyWarning />
 
       {/* Distribution per Class */}
       <div className="rounded-2xl p-5 sm:p-6 border border-white/[0.07] bg-white/[0.02]">

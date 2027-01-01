@@ -1886,13 +1886,13 @@ export default function SiswaPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Audit Foto */}
+          {/* Upload Foto Massal */}
           <button
-            onClick={() => router.push("/siswa/facegrid")}
+            onClick={() => router.push("/utility/upload-foto")}
             className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl border border-violet-500/30 text-violet-400 text-sm font-bold hover:bg-violet-500/10 transition-all"
           >
             <Camera className="w-4 h-4" />
-            Audit Foto
+            Upload Foto
           </button>
 
           {/* Tambah Siswa */}

@@ -87,13 +87,6 @@ const COMMANDS: CommandItem[] = [
     keywords: "student murid",
   },
   {
-    id: "facegrid",
-    label: "FaceGrid Audit",
-    href: "/siswa/facegrid",
-    icon: Camera,
-    section: "Data",
-  },
-  {
     id: "migration",
     label: "AI Migration",
     href: "/migration",
@@ -210,26 +203,12 @@ const COMMANDS: CommandItem[] = [
     section: "Layanan",
   },
   {
-    id: "wallet",
-    label: "Digital Wallet",
-    href: "/wallet",
-    icon: Wallet,
-    section: "Layanan",
-  },
-  {
     id: "alumni",
     label: "Buku Alumni",
     href: "/alumni",
     icon: GraduationCap,
     section: "Arsip",
     keywords: "lulus graduate",
-  },
-  {
-    id: "tracer",
-    label: "Tracer Study",
-    href: "/tracer",
-    icon: Telescope,
-    section: "Arsip",
   },
   {
     id: "ekspor",
